@@ -11,6 +11,8 @@
     },
     "require": {
         "php": "^8.1",
+        "bacon/bacon-qr-code": "^3.0",
+        "chillerlan/php-qrcode": "^5.0",
         "codeigniter4/framework": "^4.0",
         "endroid/qr-code": "^6.0"
     },

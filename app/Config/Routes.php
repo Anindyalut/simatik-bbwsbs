@@ -29,6 +29,10 @@ $routes->post('admin/save', 'AdminController::save'); // Simpan user
 $routes->get('barang/master_data_apbn', 'MasterData::master_data_apbn');
 $routes->get('barang/master_data_non_apbn', 'MasterData::master_data_non_apbn');
 $routes->get('masterdata/generateQrCode/(:any)/(:any)', 'MasterData::generateQrCode/$1/$2');
+$routes->post('masterdata/tambahBarang', 'MasterData::tambahBarang');
+$routes->get('masterdata/(:segment)', 'MasterData::qr_code/$1');
+
+
 
 
 
