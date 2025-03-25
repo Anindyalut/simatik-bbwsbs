@@ -282,6 +282,25 @@ class MasterData extends Controller
         return $this->response->setJSON(['status' => 'success', 'message' => 'Barang berhasil dihapus']);
     }
 
+// API untuk mendapatkan data barang berdasarkan ID
+public function getBarang($id)
+{
+    $barang = $this->masterDataModel->getBarangById($id);
+    return $this->response->setJSON($barang);
+}
 
+// API untuk update data barang
+public function updateBarang()
+{
+    $id = $this->request->getPost('id');
+    $data = [
+        'merk' => $this->request->getPost('merk'),
+        'kondisi' => $this->request->getPost('kondisi'),
+        'detail' => $this->request->getPost('detail')
+    ];
+
+    $this->masterDataModel->updateBarang($id, $data);
+    return $this->response->setJSON(['status' => 'success', 'message' => 'Data berhasil diperbarui']);
+}
 
 }

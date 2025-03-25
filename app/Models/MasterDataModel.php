@@ -53,10 +53,25 @@ class MasterDataModel extends Model
             ->get()
             ->getResultArray();
     }
-
     // Tambahkan fungsi untuk menghapus barang berdasarkan ID
     public function deleteBarangById($id)
     {
         return $this->where('id', $id)->delete();
+    }
+// Fungsi untuk mengambil data barang berdasarkan ID
+    public function getBarangById($id)
+    {
+        return $this->db->table('barang')
+            ->select('barang.*, kode_nama.kode_barang, kode_nama.nama_barang')
+            ->join('kode_nama', 'barang.kode_nama_id = kode_nama.id', 'left')
+            ->where('barang.id', $id)
+            ->get()
+            ->getRowArray();
+    }
+
+    // Fungsi untuk update data barang berdasarkan ID
+    public function updateBarang($id, $data)
+    {
+        return $this->update($id, $data);
     }
 }

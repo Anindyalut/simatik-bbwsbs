@@ -40,9 +40,9 @@
                         </td>
                         <td>
                             <a href="<?= base_url('barang/detail_barang_apbn/' . $asset['id']); ?>" class=""><i class="fas fa-eye"></i></a>
-                            <a href="#" class="text-warning"><i class="fas fa-edit"></i></a>
                             <a href="javascript:void(0);" class="text-danger" onclick="deleteBarang(<?= $asset['id'] ?>)"><i class="fas fa-trash-alt"></i></a>
                         </td>
+                        
                     </tr>
                 <?php endforeach; ?>
             <?php else : ?>
@@ -123,6 +123,44 @@
         </div>
     </div>
 </div>
+<!-- Modal Edit Barang -->
+<div class="modal fade" id="modalEditBarang" tabindex="-1" aria-labelledby="modalEditBarangLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Barang</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formEditBarang">
+                    <input type="hidden" id="edit_id" name="id">
+                    
+                    <div class="mb-3">
+                        <label for="edit_merk" class="form-label">Merk</label>
+                        <input type="text" id="edit_merk" name="merk" class="form-control">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="edit_kondisi" class="form-label">Kondisi</label>
+                        <select id="edit_kondisi" name="kondisi" class="form-select">
+                            <option value="Baik">Baik</option>
+                            <option value="Rusak Ringan">Rusak Ringan</option>
+                            <option value="Rusak Berat">Rusak Berat</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="edit_detail" class="form-label">Detail</label>
+                        <textarea id="edit_detail" name="detail" class="form-control"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 
 <!-- jQuery & Script Tambahan -->
 <script>
@@ -180,8 +218,6 @@ $(document).ready(function () {
     });
 });
 </script>
-
-<!-- Bootstrap Bundle JS -->
-<script src="<?= base_url('assets/js/bootstrap.bundle.min.js') ?>"></script>
+</script>
 </body>
-</html>
+</html> 

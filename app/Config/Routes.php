@@ -31,6 +31,8 @@ $routes->get('masterdata/generateQrCode/(:any)/(:any)', 'MasterData::generateQrC
 $routes->post('masterdata/tambahBarangApbn', 'MasterData::tambahBarangApbn');
 $routes->post('masterdata/tambahBarangNonApbn', 'MasterData::tambahBarangNonApbn');
 $routes->post('/hapus_barang_apbn/(:num)', 'MasterData::hapusBarangApbn/$1');
+$routes->get('masterdata/getBarang/(:num)', 'MasterData::getBarang/$1');
+$routes->post('masterdata/updateBarang', 'MasterData::updateBarang');
 
 
 
