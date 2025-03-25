@@ -278,4 +278,13 @@ class MasterData extends Controller
         return $this->response->setJSON(['status' => 'success', 'message' => 'Barang dan dokumentasi berhasil disimpan.']);
     }
 
+
+    public function hapusBarangApbn($id)
+    {
+        $this->masterDataModel->delete($id);
+        return $this->response->setJSON(['status' => 'success', 'message' => 'Barang berhasil dihapus']);
+    }
+
+
+
 }

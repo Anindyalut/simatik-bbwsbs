@@ -39,9 +39,9 @@
                             </span>
                         </td>
                         <td>
-                            <a href="#" class="text-primary me-2"><i class="fas fa-eye"></i></a>
+                            <a href="<?= base_url('barang/detail_barang_apbn/' . $asset['id']); ?>" class="btn btn-primary"><i class="fa fa-eye"></i> View</a>
                             <a href="#" class="text-warning me-2"><i class="fas fa-edit"></i></a>
-                            <a href="#" class="text-danger"><i class="fas fa-trash-alt"></i></a>
+                            <a href="javascript:void(0);" class="text-danger" onclick="deleteBarang(<?= $asset['id'] ?>)"><i class="fas fa-trash-alt"></i></a>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -126,6 +126,25 @@
 
 <!-- jQuery & Script Tambahan -->
 <script>
+    function deleteBarang(id) {
+        if (confirm('Apakah Anda yakin ingin menghapus barang ini?')) {
+            fetch("<?= base_url('hapus_barang_apbn/') ?>" + id, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: new URLSearchParams({ "<?= csrf_token() ?>": "<?= csrf_hash() ?>" })
+            })
+            .then(response => response.json())
+            .then(result => {
+                alert(result.message);
+                if (result.status === 'success') {
+                    location.reload(); // Refresh halaman setelah delete berhasil
+                }
+            })
+            .catch(error => console.error("Error deleting data:", error));
+        }
+    }
 $(document).ready(function () {
     $("#btnTambahBarang").click(function () {
         $("#modalTambahBarang").modal("show");
