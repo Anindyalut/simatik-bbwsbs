@@ -156,9 +156,9 @@
                 <div class="col-md-4">
                     <div class="card shadow-sm p-3">
                         <h5 class="fw-bold primary-text">345</h5>
-                        <p class="text-muted">Aset Non APBN</p>
+                        <p class="text-muted">Aset Internal KPISDA</p>
                         <div class="primary-bg text-white p-2 rounded">
-                            <span>Aset TIK: Non APBN</span>
+                            <span>Aset TIK: Internal KPISDA</span>
                             <span class="float-end">30%</span>
                         </div>
                     </div>
@@ -182,11 +182,11 @@
                 </div>
                 <div class="col-md-4">
                     <div class="card shadow-sm p-3 text-center">
-                        <img src="<?= base_url('assets/images/apbn-image.png') ?>" alt="NON APBN" 
+                        <img src="<?= base_url('assets/images/apbn-image.png') ?>" alt="Internal KPISDA" 
                             class="img-fluid d-block mx-auto" style="width: 120px;">
                         <a href="<?= base_url('barang/master_data_non_apbn') ?>" class="btn w-100 mt-3 text-white" 
                             style="background-color: #1D2185; border-color: #1D2185;">
-                            Semua Aset TIK NON APBN
+                            Semua Aset TIK Internal KPISDA
                         </a>
                     </div>
                 </div>

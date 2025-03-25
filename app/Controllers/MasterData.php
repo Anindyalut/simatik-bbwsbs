@@ -7,6 +7,7 @@ use App\Models\DokumentasiModel;
 use CodeIgniter\Controller;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
+
 class MasterData extends Controller
 {
     protected $masterDataModel;
@@ -16,94 +17,205 @@ class MasterData extends Controller
         $this->masterDataModel = new MasterDataModel();
     }
 
-    // Menampilkan data barang kategori APBN
     public function master_data_apbn()
     {
         $data['assets'] = $this->masterDataModel->getAssetsByCategory(1); // 1 = APBN
-        $data['kode_barang_list'] = $this->masterDataModel->getKodeNamaList(); // Tambahkan ini!
+        $data['kode_barang_list'] = $this->masterDataModel->getKodeNamaList();
 
         return view('barang/master_data_apbn', $data);
     }
 
-    // Menampilkan data barang kategori NON APBN
     public function master_data_non_apbn()
     {
         $data['assets'] = $this->masterDataModel->getAssetsByCategory(2); // 2 = NON APBN
-        $data['kode_barang_list'] = $this->masterDataModel->getKodeNamaList(); // Tambahkan ini!
+        $data['kode_barang_list'] = $this->masterDataModel->getKodeNamaList();
 
         return view('barang/master_data_non_apbn', $data);
     }
 
     // Generate QR Code berdasarkan kode_barang dan NUP
-    private function generateQRCode(&$barangList)
+    private function generateQRCode($kode_barang, $NUP)
     {
-        foreach ($barangList as &$asset) {
-            $qrData = $asset['kode_barang'] . '-' . $asset['NUP'];
+        $qrData = $kode_barang . '-' . $NUP;
 
-            // Konfigurasi QR Code
-            $options = new QROptions([
-                'eccLevel' => QRCode::ECC_L,
-                'outputType' => QRCode::OUTPUT_IMAGE_PNG,
-                'scale' => 10,
-            ]);
+        $options = new QROptions([
+            'eccLevel' => QRCode::ECC_L,
+            'outputType' => QRCode::OUTPUT_IMAGE_PNG,
+            'scale' => 10,
+        ]);
 
-            // Generate QR Code
-            $qrCode = (new QRCode($options))->render($qrData);
+        $qrCode = (new QRCode($options))->render($qrData);
 
-            // Simpan QR Code ke file
-            $qrPath = WRITEPATH . 'uploads/qrcode_' . $asset['kode_barang'] . '_' . $asset['NUP'] . '.png';
-            file_put_contents($qrPath, base64_decode(explode(',', $qrCode)[1]));
+        // Simpan QR Code ke file
+        $qrPath = WRITEPATH . 'uploads/qrcode_' . $kode_barang . '_' . $NUP . '.png';
+        file_put_contents($qrPath, $qrCode); // Perbaikan: tidak perlu base64_decode
 
-            // Tambahkan path QR Code ke setiap aset
-            $asset['qr_code'] = base_url('writable/uploads/qrcode_' . $asset['kode_barang'] . '_' . $asset['NUP'] . '.png');
-        }
-    }
-    public function qr_code($kode_barang)
-    {
-        $path = WRITEPATH . 'uploads/qrcodes/' . $kode_barang . '.png';
-        if (!file_exists($path)) {
-            return $this->response->setStatusCode(404)->setBody('QR Code Not Found');
-        }
-        return $this->response->setHeader('Content-Type', 'image/png')->setBody(file_get_contents($path));
+        return base_url('writable/uploads/qrcode_' . $kode_barang . '_' . $NUP . '.png');
     }
 
-    public function apbn()
+    public function qr_code($kode_barang, $NUP)
     {
-        $barangModel = new MasterDataModel();
-        $barangAPBN = $barangModel->getBarangByKategori('APBN');
-
-        $this->generateQRCode($barangAPBN);
-
-        return view('barang/barang_apbn', ['barang' => $barangAPBN]);
+        $qrPath = FCPATH . 'uploads/qrcode_' . $kode_barang . '_' . $NUP . '.png';
+    file_put_contents($qrPath, $qrCode);
+    return base_url('uploads/qrcode_' . $kode_barang . '_' . $NUP . '.png');
     }
 
-    public function nonApbn()
-    {
-        $barangModel = new MasterDataModel();
-        $barangNonAPBN = $barangModel->getBarangByKategori('NON APBN');
-
-        $this->generateQRCode($barangNonAPBN);
-
-        return view('barang/barang_non_apbn', ['barang' => $barangNonAPBN]);
-    }
-
-
-    // Menampilkan daftar barang dengan kode_barang dari kode_nama
     public function index()
     {
         $data['assets'] = $this->masterDataModel->getAllBarang();
         $data['kode_barang_list'] = $this->masterDataModel->getKodeNamaList();
-        
+
         return view('barang/master_data_apbn', $data);
     }
+    public function detail_barang_apbn($id)
+    {
+        $model = new MasterDataModel();
+        $asset = $model->select('barang.*, kode_nama.nama_barang, kode_nama.kode_barang, kategori.nama AS kategori_nama')
+            ->join('kode_nama', 'barang.kode_nama_id = kode_nama.id')
+            ->join('kategori', 'barang.kategori_id = kategori.id')
+            ->where('barang.id', $id)
+            ->first();
 
-    // Menambahkan barang ke database
-    public function tambahBarang()
+        if (!$asset) {
+            return redirect()->to(base_url('barang/master_data_apbn'))->with('error', 'Data tidak ditemukan.');
+        }
+
+        // Ambil semua dokumentasi barang
+        $dokumentasiModel = new DokumentasiModel();
+        $dokumentasi = $dokumentasiModel->where('barang_id', $id)->findAll();
+
+        // Ambil satu gambar pertama sebagai gambar utama
+        $gambarUtama = !empty($dokumentasi) ? $dokumentasi[0] : null;
+
+        return view('barang/detail_barang_apbn', [
+            'asset' => $asset,
+            'dokumentasi' => $dokumentasi,
+            'gambarUtama' => $gambarUtama
+        ]);
+    }
+
+
+    public function tambahBarangApbn()
     {
         $validation = \Config\Services::validation();
         $validation->setRules([
             'kode_nama_id' => 'required',
-            'Kategori_id' => 'required',
+            'NUP' => 'required',
+            'merk' => 'required',
+            'kondisi' => 'required',
+            'detail' => 'required',
+            'tanggal_perolehan' => 'required|valid_date',
+            'nilai_perolehan' => 'required|numeric',
+        ]);
+    
+        if (!$validation->withRequest($this->request)->run()) {
+            return $this->response->setJSON([
+                'status' => 'error',
+                'message' => $validation->getErrors()
+            ]);
+        }
+    
+        // Cek apakah kode_nama_id valid
+        $kodeNama = $this->masterDataModel->getKodeNamaById($this->request->getPost('kode_nama_id'));
+        if (!$kodeNama) {
+            return $this->response->setJSON([
+                'status' => 'error',
+                'message' => 'Kode barang tidak ditemukan.'
+            ]);
+        }
+    
+        // Data yang akan disimpan ke tabel barang
+        $data = [
+            'kode_nama_id' => $this->request->getPost('kode_nama_id'),
+            'kategori_id' => 1, // APBN
+            'NUP' => $this->request->getPost('NUP'),
+            'merk' => $this->request->getPost('merk'),
+            'kondisi' => $this->request->getPost('kondisi'),
+            'detail' => $this->request->getPost('detail'),
+            'tanggal_perolehan' => $this->request->getPost('tanggal_perolehan'),
+            'nilai_perolehan' => $this->request->getPost('nilai_perolehan'),
+            'qr_code' => $this->generateQRCode($kodeNama['kode_barang'], $this->request->getPost('NUP')),
+        ];
+    
+        // Insert ke tabel barang
+        $this->masterDataModel->insert($data);
+        if (!$this->masterDataModel->insert($data)) {
+            return $this->response->setJSON(['status' => 'error', 'message' => 'Gagal menyimpan data barang.', 'errors' => $this->masterDataModel->errors()]);
+        }
+        $barang_id = $this->masterDataModel->getInsertID();
+        
+    
+        if (!$barang_id) {
+            return $this->response->setJSON([
+                'status' => 'error',
+                'message' => 'Gagal menyimpan data barang.',
+                'errors' => $this->masterDataModel->errors()
+            ]);
+        }
+    
+        // Tambahkan Dokumentasi
+        return $this->tambahDokumentasiApbn($barang_id);
+    }
+    
+    public function tambahDokumentasiApbn($barang_id)
+    {
+        $dokumentasiModel = new DokumentasiModel();
+        $files = $this->request->getFiles();
+    
+        if (!isset($files['dokumentasi']) || empty($files['dokumentasi'])) {
+            return $this->response->setJSON([
+                'status' => 'success',
+                'message' => 'Barang berhasil disimpan tanpa dokumentasi.'
+            ]);
+        }
+    
+        // Pastikan folder upload tersedia
+        $uploadPath = FCPATH . 'uploads/dokumentasi/';
+        if (!is_dir($uploadPath)) {
+            mkdir($uploadPath, 0777, true);
+        }
+    
+        $errorFiles = [];
+        $uploadedFiles = is_array($files['dokumentasi']) ? $files['dokumentasi'] : [$files['dokumentasi']];
+    
+        foreach ($uploadedFiles as $file) {
+            if ($file->isValid() && !$file->hasMoved()) {
+                $newName = $file->getRandomName();
+                try {
+                    // Simpan file ke folder public/uploads/dokumentasi/
+                    $file->move($uploadPath, $newName);
+    
+                    // Simpan path file ke database
+                    $dokumentasiModel->save([
+                        'barang_id' => $barang_id,
+                        'file_path' => 'uploads/dokumentasi/' . $newName, // Path relatif untuk akses di browser
+                    ]);
+                } catch (\Exception $e) {
+                    $errorFiles[] = $file->getClientName();
+                }
+            }
+        }
+    
+        if (!empty($errorFiles)) {
+            return $this->response->setJSON([
+                'status' => 'error',
+                'message' => 'Beberapa file gagal diunggah: ' . implode(', ', $errorFiles)
+            ]);
+        }
+    
+        return $this->response->setJSON([
+            'status' => 'success',
+            'message' => 'Barang dan dokumentasi berhasil disimpan.'
+        ]);
+    }
+    
+
+    
+    public function tambahBarangNonApbn()
+    {
+        $validation = \Config\Services::validation();
+        $validation->setRules([
+            'kode_nama_id' => 'required',
             'NUP' => 'required',
             'merk' => 'required',
             'kondisi' => 'required',
@@ -116,34 +228,34 @@ class MasterData extends Controller
             return $this->response->setJSON(['status' => 'error', 'message' => $validation->getErrors()]);
         }
 
+        $kodeNama = $this->masterDataModel->getKodeNamaById($this->request->getPost('kode_nama_id'));
+
+        if (!$kodeNama) {
+            return $this->response->setJSON(['status' => 'error', 'message' => 'Kode barang tidak ditemukan.']);
+        }
+
         $data = [
             'kode_nama_id' => $this->request->getPost('kode_nama_id'),
-            'kategori_id' => $this->request->getPost('kategori_id'),
+            'kategori_id' => 2, // Internal KPISDA
             'NUP' => $this->request->getPost('NUP'),
             'merk' => $this->request->getPost('merk'),
             'kondisi' => $this->request->getPost('kondisi'),
             'detail' => $this->request->getPost('detail'),
             'tanggal_perolehan' => $this->request->getPost('tanggal_perolehan'),
             'nilai_perolehan' => $this->request->getPost('nilai_perolehan'),
+            'qr_code' => $this->generateQRCode($kodeNama['kode_barang'], $this->request->getPost('NUP')),
         ];
-
-        // **Tambahkan QR Code berdasarkan kode_nama_id dan NUP**
-        $data['qr_code'] = $data['kode_nama_id'] . '-' . $data['NUP'];
 
         $barang_id = $this->masterDataModel->insert($data, true);
         if (!$barang_id) {
             return $this->response->setJSON(['status' => 'error', 'message' => 'Gagal menyimpan data barang.']);
         }
 
-        return $this->tambahDokumentasi($barang_id);
+        return $this->tambahDokumentasiNonApbn($barang_id);
     }
 
-    public function tambahDokumentasi($barang_id = null)
+    public function tambahDokumentasiNonApbn($barang_id)
     {
-        if ($barang_id === null) {
-            return $this->response->setJSON(['status' => 'error', 'message' => 'Barang ID tidak ditemukan.']);
-        }
-
         $dokumentasiModel = new DokumentasiModel();
         $files = $this->request->getFiles();
 
@@ -154,7 +266,7 @@ class MasterData extends Controller
         foreach ($files['dokumentasi'] as $file) {
             if ($file->isValid() && !$file->hasMoved()) {
                 $newName = $file->getRandomName();
-                $file->move('uploads/dokumentasi/', $newName);
+                $file->move(WRITEPATH . 'uploads/dokumentasi/', $newName);
 
                 $dokumentasiModel->save([
                     'barang_id' => $barang_id,

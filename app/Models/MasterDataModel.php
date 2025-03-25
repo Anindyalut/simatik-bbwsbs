@@ -34,7 +34,19 @@ class MasterDataModel extends Model
             ->getResultArray();
     }
 
+    public function getBarangByKategori($kategori)
+    {
+        return $this->where('kategori', $kategori)->findAll();
+    }
     // Mengambil daftar kode_barang dan nama_barang dari tabel kode_nama
+    public function getKodeNamaById($id)
+    {
+        return $this->db->table('kode_nama')
+            ->select('kode_barang, nama_barang')
+            ->where('id', $id)
+            ->get()
+            ->getRowArray();
+    }
     public function getKodeNamaList()
     {
         return $this->db->table('kode_nama')
@@ -43,8 +55,4 @@ class MasterDataModel extends Model
             ->getResultArray();
     }
 
-    public function getBarangByKategori($kategori)
-    {
-        return $this->where('kategori', $kategori)->findAll();
-    }
 }

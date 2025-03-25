@@ -14,23 +14,6 @@
 </head>
 <body>
 
-<<<<<<< HEAD
-                                <td>
-                                    <a href="#" class="text-primary me-2"><i class="fas fa-eye"></i></a>
-                                    <a href="#" class="text-warning me-2"><i class="fas fa-edit"></i></a>
-                                    <a href="#" class="text-danger"><i class="fas fa-trash-alt"></i></a>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    <?php else : ?>
-                        <tr>
-                            <td colspan="6" class="text-center">Tidak ada data aset APBN.</td>
-                        </tr>
-                    <?php endif; ?>
-                </tbody>
-            </table>
-
-=======
 <div class="container mt-4">
     <h3 class="mb-3">Data Barang APBN</h3>
     <button class="btn btn-primary mb-3" id="btnTambahBarang">+ Tambah Barang</button>
@@ -38,14 +21,9 @@
     <table class="table table-bordered table-striped text-center">
         <thead class="thead-dark">
             <tr>
-                <th>QR Code</th>
-                <th>Kode Barang</th>
                 <th>Nama Barang</th>
                 <th>Merk</th>
                 <th>Kondisi</th>
-                <th>Nilai Perolehan</th>
-                <th>Tanggal Perolehan</th>
-                <th>Detail</th>
                 <th>Action</th>
             </tr>
         </thead>
@@ -53,10 +31,6 @@
             <?php if (!empty($assets)) : ?>
                 <?php foreach ($assets as $asset) : ?>
                     <tr>
-                        <td>
-                            <img src="<?= base_url('uploads/qrcodes/' . $asset['qr_code'] . '.png') ?>" alt="QR Code" width="100">
-                        </td>
-                        <td><?= esc($asset['kode_barang']) ?></td>
                         <td><?= esc($asset['nama_barang']) ?></td>
                         <td><?= esc($asset['merk']) ?></td>
                         <td>
@@ -64,11 +38,10 @@
                                 <?= esc($asset['kondisi']) ?>
                             </span>
                         </td>
-                        <td><?= esc($asset['nilai_perolehan']) ?></td>
-                        <td><?= esc($asset['tanggal_perolehan']) ?></td>
-                        <td><?= esc($asset['detail']) ?></td>
                         <td>
-                            <a href="#" class="text-primary me-2"><i class="fas fa-eye"></i></a>
+                            <a href="<?= base_url('barang/detail_barang_apbn/' . $asset['id']); ?>" class="btn btn-primary">
+                                <i class="fa fa-eye"></i> View
+                            </a>
                             <a href="#" class="text-warning me-2"><i class="fas fa-edit"></i></a>
                             <a href="#" class="text-danger"><i class="fas fa-trash-alt"></i></a>
                         </td>
@@ -149,7 +122,6 @@
                     <button type="submit" class="btn btn-primary">Simpan</button>
                 </form>
             </div>
->>>>>>> 6be20b5 (Menambahkan file DokumentasiModel.php dan fitur tambah data)
         </div>
     </div>
 </div>
@@ -174,7 +146,7 @@ $(document).ready(function () {
         var formData = new FormData(this);
 
         $.ajax({
-            url: "<?= base_url('masterdata/tambahBarang') ?>",
+            url: "<?= base_url('masterdata/tambahBarangApbn') ?>",
             type: "POST",
             data: formData,
             contentType: false,

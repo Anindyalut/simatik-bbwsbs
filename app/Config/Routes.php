@@ -15,7 +15,6 @@ $routes->get('/logout', 'Auth::logout');
 // 🔹 Rute Dashboard sesuai Role
 $routes->get('/dashboard/superadmin', 'Dashboard::superadmin');
 $routes->get('/dashboard/adminapbn', 'Dashboard::adminapbn');
-$routes->get('/dashboard/adminnonapbn', 'Dashboard::adminnonapbn');
 
 // 🔹 Master Data User
 $routes->get('/master-user', 'AdminController::masterUser');
@@ -29,8 +28,11 @@ $routes->post('admin/save', 'AdminController::save'); // Simpan user
 $routes->get('barang/master_data_apbn', 'MasterData::master_data_apbn');
 $routes->get('barang/master_data_non_apbn', 'MasterData::master_data_non_apbn');
 $routes->get('masterdata/generateQrCode/(:any)/(:any)', 'MasterData::generateQrCode/$1/$2');
-$routes->post('masterdata/tambahBarang', 'MasterData::tambahBarang');
+$routes->post('masterdata/tambahBarangApbn', 'MasterData::tambahBarangApbn');
+$routes->post('masterdata/tambahBarangNonApbn', 'MasterData::tambahBarangNonApbn');
+
 $routes->get('masterdata/(:segment)', 'MasterData::qr_code/$1');
+$routes->get('barang/detail_barang_apbn/(:num)', 'MasterData::detail_barang_apbn/$1');
 
 
 
