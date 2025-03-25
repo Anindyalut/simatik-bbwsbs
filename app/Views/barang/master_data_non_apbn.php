@@ -39,8 +39,8 @@
                             </span>
                         </td>
                         <td>
-                            <a href="<?= base_url('barang/detail_barang_apbn/' . $asset['id']); ?>" class="btn btn-primary"><i class="fa fa-eye"></i> View</a>
-                            <a href="#" class="text-warning me-2"><i class="fas fa-edit"></i></a>
+                            <a href="<?= base_url('barang/detail_barang_apbn/' . $asset['id']); ?>" class=""><i class="fa fa-eye"></i></a>
+                            <a href="#" class="text-warning"><i class="fas fa-edit"></i></a>
                             <a href="javascript:void(0);" class="text-danger" onclick="deleteBarang(<?= $asset['id'] ?>)"><i class="fas fa-trash-alt"></i></a>
                         </td>
                     </tr>

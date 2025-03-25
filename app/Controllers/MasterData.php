@@ -94,7 +94,6 @@ class MasterData extends Controller
         ]);
     }
 
-
     public function tambahBarangApbn()
     {
         $validation = \Config\Services::validation();
@@ -208,8 +207,6 @@ class MasterData extends Controller
             'message' => 'Barang dan dokumentasi berhasil disimpan.'
         ]);
     }
-    
-
     
     public function tambahBarangNonApbn()
     {
