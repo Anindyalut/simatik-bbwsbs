@@ -26,7 +26,6 @@
 </head>
 <body>
     <div class="container mt-4">
-        <a href="<?= base_url('barang/master_data_apbn'); ?>" class="btn btn-secondary mb-3"><< Kembali</a>
 
         <div class="row">
             <!-- Bagian Kiri: Gambar dan QR Code -->

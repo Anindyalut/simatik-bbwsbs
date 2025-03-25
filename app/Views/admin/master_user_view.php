@@ -63,7 +63,6 @@
                         <select name="role" class="form-control" required>
                             <option value="super_admin">Super Admin</option>
                             <option value="admin_apbn">Admin APBN</option>
-                            <option value="admin_non_apbn">Admin Non APBN</option>
                         </select>
                     </div>
                 </form>

@@ -13,7 +13,6 @@ class MasterDataModel extends Model
         'detail', 'tanggal_perolehan', 'nilai_perolehan', 'qr_code'
     ];
 
-    // Mengambil semua barang dengan informasi kode_barang dan nama_barang
     public function getAllBarang()
     {
         return $this->db->table('barang b')
@@ -23,7 +22,6 @@ class MasterDataModel extends Model
             ->getResultArray();
     }
 
-    // Mengambil barang berdasarkan kategori APBN atau NON APBN
     public function getAssetsByCategory($category)
     {
         return $this->db->table('barang b')
@@ -38,7 +36,7 @@ class MasterDataModel extends Model
     {
         return $this->where('kategori', $kategori)->findAll();
     }
-    // Mengambil daftar kode_barang dan nama_barang dari tabel kode_nama
+
     public function getKodeNamaById($id)
     {
         return $this->db->table('kode_nama')
@@ -47,6 +45,7 @@ class MasterDataModel extends Model
             ->get()
             ->getRowArray();
     }
+
     public function getKodeNamaList()
     {
         return $this->db->table('kode_nama')
@@ -55,4 +54,9 @@ class MasterDataModel extends Model
             ->getResultArray();
     }
 
+    // Tambahkan fungsi untuk menghapus barang berdasarkan ID
+    public function deleteBarangById($id)
+    {
+        return $this->where('id', $id)->delete();
+    }
 }
