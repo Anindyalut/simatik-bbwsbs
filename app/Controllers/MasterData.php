@@ -282,6 +282,45 @@ class MasterData extends Controller
         return $this->response->setJSON(['status' => 'success', 'message' => 'Barang berhasil dihapus']);
     }
 
+    public function tambahBarang()
+    {
+        $barangModel = new MasterDataModel();
+
+        // Ambil data dari request
+        $data = [
+            'kode_barang'      => $this->request->getPost('kode_barang'),
+            'nama_barang'      => $this->request->getPost('nama_barang'),
+            'nup'              => $this->request->getPost('nup'),
+            'merk'             => $this->request->getPost('merk'),
+            'kategori'         => $this->request->getPost('kategori'),
+            'nilai_perolehan'  => $this->request->getPost('nilai_perolehan'),
+            'tanggal_perolehan'=> $this->request->getPost('tanggal_perolehan'),
+            'kondisi'          => $this->request->getPost('kondisi'),
+            'detail'           => $this->request->getPost('detail'),
+        ];
+
+        // Handle upload file dokumentasi
+        $files = $this->request->getFiles();
+        if ($files && isset($files['dokumentasi'])) {
+            $uploadedFiles = [];
+            foreach ($files['dokumentasi'] as $file) {
+                if ($file->isValid() && !$file->hasMoved()) {
+                    $newName = $file->getRandomName();
+                    $file->move('uploads/dokumentasi/', $newName);
+                    $uploadedFiles[] = $newName;
+                }
+            }
+            // Simpan nama file dalam bentuk JSON jika lebih dari satu
+            $data['dokumentasi'] = json_encode($uploadedFiles);
+        }
+
+        // Insert ke database
+        $barangModel->insert($data);
+
+        return redirect()->to('/masterdata')->with('success', 'Barang berhasil ditambahkan!');
+    }
+
+
 // API untuk mendapatkan data barang berdasarkan ID
 public function getBarang($id)
 {

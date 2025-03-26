@@ -156,7 +156,6 @@
                                                     <label class="form-label">Kategori</label>
                                                     <select class="form-control" name="kategori_id">
                                                         <option value="1" <?= $asset['kategori_id'] == 1 ? 'selected' : ''; ?>>APBN</option>
-                                                        <option value="2" <?= $asset['kategori_id'] == 2 ? 'selected' : ''; ?>>Internal KPISDA</option>
                                                     </select>
                                                 </div>
                                                 <div class="col-md-6">

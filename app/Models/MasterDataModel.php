@@ -9,9 +9,10 @@ class MasterDataModel extends Model
     protected $table = 'barang';
     protected $primaryKey = 'id';
     protected $allowedFields = [
-        'kode_nama_id', 'kategori_id', 'NUP', 'merk', 'kondisi', 
-        'detail', 'tanggal_perolehan', 'nilai_perolehan', 'qr_code'
+        'kode_barang', 'nama_barang', 'nup', 'merk', 'kategori',
+        'nilai_perolehan', 'tanggal_perolehan', 'kondisi', 'detail', 'dokumentasi'
     ];
+
 
     public function getAllBarang()
     {
