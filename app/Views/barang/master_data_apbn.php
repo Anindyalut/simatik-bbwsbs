@@ -69,23 +69,25 @@
                     <?= csrf_field() ?>
 
                     <div class="row">
-                        <div class="col-md-6">
-                            <label for="nama_barang" class="form-label">Nama Barang</label>
-                            <input type="text" id="nama_barang" name="nama_barang" class="form-control" readonly>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="kode_barang" class="form-label">Kode Barang</label>
-                            <select id="kode_barang" name="kode_barang" class="form-select">
-                                <option value="">Pilih Kode Barang</option>
-                                <?php foreach ($kode_barang_list as $kode): ?>
-                                    <option value="<?= $kode['kode_barang'] ?>" data-nama="<?= $kode['nama_barang'] ?>">
-                                        <?= $kode['kode_barang'] ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
+                    <!-- Kode Barang dipindah ke kiri -->
+                    <div class="col-md-6">
+                        <label for="kode_barang" class="form-label">Kode Barang</label>
+                        <select id="kode_barang" name="kode_barang" class="form-select">
+                            <option value="">Pilih Kode Barang</option>
+                            <?php foreach ($kode_barang_list as $kode): ?>
+                                <option value="<?= $kode['kode_barang'] ?>" data-nama="<?= $kode['nama_barang'] ?>">
+                                    <?= $kode['kode_barang'] ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
                     </div>
 
+                    <!-- Nama Barang dipindah ke kanan -->
+                    <div class="col-md-6">
+                        <label for="nama_barang" class="form-label">Nama Barang</label>
+                        <input type="text" id="nama_barang" name="nama_barang" class="form-control" readonly>
+                    </div>
+                </div>
                     <div class="row mt-2">
                         <div class="col-md-6">
                             <label for="merk" class="form-label">Merk</label>
