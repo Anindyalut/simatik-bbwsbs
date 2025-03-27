@@ -25,22 +25,22 @@ $routes->post('admin/add', 'AdminController::addAdmin'); // Tambah admin
 $routes->post('admin/delete/(:num)', 'AdminController::deleteAdmin/$1'); // Hapus admin
 $routes->post('admin/save', 'AdminController::save'); // Simpan user
 
+// Master Data Barang
 $routes->get('barang/master_data_apbn', 'MasterData::master_data_apbn');
 $routes->get('barang/master_data_non_apbn', 'MasterData::master_data_non_apbn');
 $routes->get('masterdata/generateQrCode/(:any)/(:any)', 'MasterData::generateQrCode/$1/$2');
 $routes->post('masterdata/tambahBarangApbn', 'MasterData::tambahBarangApbn');
 $routes->post('masterdata/tambahBarangNonApbn', 'MasterData::tambahBarangNonApbn');
 $routes->post('/hapus_barang_apbn/(:num)', 'MasterData::hapusBarangApbn/$1');
-$routes->get('masterdata/getBarang/(:num)', 'MasterData::getBarang/$1');
-$routes->post('masterdata/updateBarang', 'MasterData::updateBarang');
-
-$routes->post('/masterdata/tambahBarang', 'MasterData::tambahBarang');
-
-
-
 
 $routes->get('masterdata/(:segment)', 'MasterData::qr_code/$1');
 $routes->get('barang/detail_barang_apbn/(:num)', 'MasterData::detail_barang_apbn/$1');
+
+$routes->get('masterdata/getBarang/(:num)', 'MasterData::getBarang/$1');
+$routes->post('masterdata/updateBarang', 'MasterData::updateBarang');
+$routes->post('barang/update/(:num)', 'MasterData::updateBarang/$1');
+
+
 
 
 

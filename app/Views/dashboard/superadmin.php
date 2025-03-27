@@ -79,7 +79,7 @@
     <div class="bg-light sidebar d-flex flex-column p-3">
         <div class="text-center mb-2">
             <img src="<?= base_url('assets/images/logo.png') ?>" alt="Logo" style="width: 100px;">
-            <h2 class="mt-2 primary-text fw-bold">SIMATIK</h2>
+            <h2 class="mt-2 primary-text fw-bold">E-MASTIK</h2>
             <p class="primary-text fw">SI Manajemen Aset TIK</p>
          </div>
 
