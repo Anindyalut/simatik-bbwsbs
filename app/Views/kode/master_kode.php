@@ -59,6 +59,31 @@
         </div>
     </div>
 </div>
+<!-- Modal Edit Kode Barang -->
+<div class="modal fade" id="modalEditKode" tabindex="-1" aria-labelledby="modalLabelEdit" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalLabelEdit">Edit Kode Barang</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formEditKode">
+                    <input type="hidden" id="editId">
+                    <div class="mb-3">
+                        <label for="editKodeBarang" class="form-label">Kode Barang</label>
+                        <input type="text" class="form-control" id="editKodeBarang" name="kode_barang" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editNamaBarang" class="form-label">Nama Barang</label>
+                        <input type="text" class="form-control" id="editNamaBarang" name="nama_barang" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
@@ -84,6 +109,9 @@ function loadKodeBarang() {
                         <td>${item.kode_barang}</td>
                         <td>${item.nama_barang}</td>
                         <td>
+                            <button class="btn btn-warning btn-sm" onclick="showEditModal(${item.id}, '${item.kode_barang}', '${item.nama_barang}')">
+                                <i class="fa fa-edit"></i>
+                            </button>
                             <button class="btn btn-danger btn-sm" onclick="deleteKode(${item.id})">
                                 <i class="fa fa-trash"></i>
                             </button>
@@ -95,6 +123,49 @@ function loadKodeBarang() {
         })
         .catch(error => console.error("Error fetching data:", error));
 }
+
+function showEditModal(id, kode_barang, nama_barang) {
+    document.getElementById("editId").value = id;
+    document.getElementById("editKodeBarang").value = kode_barang;
+    document.getElementById("editNamaBarang").value = nama_barang;
+    
+    let modal = new bootstrap.Modal(document.getElementById("modalEditKode"));
+    modal.show();
+}
+
+document.getElementById("formEditKode").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    let id = document.getElementById("editId").value;
+    let data = {
+        kode_barang: document.getElementById("editKodeBarang").value,
+        nama_barang: document.getElementById("editNamaBarang").value
+    };
+
+    fetch(`<?= base_url('api/kode-barang/update/') ?>${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        alert(result.message);
+        if (result.status === "success") {
+            loadKodeBarang();
+
+            // Perbaikan untuk menutup modal dengan aman
+            let modalElement = document.getElementById("modalEditKode");
+            let modalInstance = bootstrap.Modal.getInstance(modalElement);
+            if (modalInstance) {
+                modalInstance.hide();
+            } else {
+                let newModalInstance = new bootstrap.Modal(modalElement);
+                newModalInstance.hide();
+            }
+        }
+    })
+    .catch(error => console.error("Error updating data:", error));
+});
 
 function tambahKodeBarang(event) {
     event.preventDefault();

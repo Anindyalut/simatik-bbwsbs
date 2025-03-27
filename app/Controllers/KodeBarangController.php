@@ -59,8 +59,47 @@ class KodeBarangController extends ResourceController
                 'message' => 'Gagal menambahkan data.'
             ]);
         }
-}
+    }
 
+    public function update($id = null) 
+    {
+        if ($id === null) {
+            return $this->response->setJSON([
+                'status' => 'error',
+                'message' => 'ID tidak valid'
+            ]);
+        }
+
+        $kodeBarangModel = new KodeBarangModel();
+        
+        // Pastikan membaca JSON yang dikirim dari fetch
+        $json = file_get_contents("php://input");
+        $data = json_decode($json, true);
+
+        if (!$data || empty($data['kode_barang']) || empty($data['nama_barang'])) {
+            return $this->response->setJSON([
+                'status' => 'error',
+                'message' => 'Data tidak boleh kosong'
+            ]);
+        }
+
+        $updateData = [
+            'kode_barang' => $data['kode_barang'],
+            'nama_barang' => $data['nama_barang'],
+        ];
+
+        if ($kodeBarangModel->update($id, $updateData)) {
+            return $this->response->setJSON([
+                'status' => 'success',
+                'message' => 'Data berhasil diperbarui'
+            ]);
+        } else {
+            return $this->response->setJSON([
+                'status' => 'error',
+                'message' => 'Gagal memperbarui data'
+            ]);
+        }
+    }
 
     // **Hapus kode barang**
     public function delete($id = null)

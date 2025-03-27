@@ -47,6 +47,8 @@ $routes->get('/api/kode-barang', 'KodeBarangController::index'); // API get data
 $routes->post('api/kode-barang/add', 'KodeBarangController::create'); // API tambah data
 $routes->post('api/kode-barang/delete/(:num)', 'KodeBarangController::delete/$1');
 $routes->delete('api/kode-barang/(:num)', 'KodeBarangController::delete/$1'); // API hapus data
+$routes->put('api/kode-barang/update/(:num)', 'KodeBarangController::update/$1'); // edit data
+
 
 
 
