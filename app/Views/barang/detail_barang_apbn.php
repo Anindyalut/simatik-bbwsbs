@@ -23,7 +23,6 @@
 </head>
 <body>
     <div class="container mt-4">
-
         <div class="row">
             <!-- Bagian Kiri: Gambar dan QR Code -->
             <div class="col-md-4">
@@ -103,86 +102,87 @@
         </div>
     </div>
 
-                            <!-- Modal Edit Barang -->
-                        <div class="modal fade" id="modalEditBarang" tabindex="-1" aria-labelledby="modalEditBarangLabel" aria-hidden="true">
-                            <div class="modal-dialog modal-lg">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="modalEditBarangLabel">Edit Barang</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <form action="<?= base_url('barang/update/' . $asset['id']); ?>" method="post">
-                                            <div class="row">
-                                                <div class="col-md-6">
-                                                    <label class="form-label">Nama Barang</label>
-                                                    <input type="text" class="form-control" name="nama_barang" value="<?= esc($asset['nama_barang']); ?>">
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <label class="form-label">Kode Barang</label>
-                                                    <input type="text" class="form-control" name="kode_barang" value="<?= esc($asset['kode_barang']); ?>">
-                                                </div>
-                                            </div>
-
-                                            <div class="row mt-2">
-                                                <div class="col-md-6">
-                                                    <label class="form-label">Merk</label>
-                                                    <input type="text" class="form-control" name="merk" value="<?= esc($asset['merk']); ?>">
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <label class="form-label">NUP</label>
-                                                    <input type="text" class="form-control" name="NUP" value="<?= esc($asset['NUP']); ?>">
-                                                </div>
-                                            </div>
-
-                                            <div class="row mt-2">
-                                                <div class="col-md-6">
-                                                    <label class="form-label">Tanggal Perolehan</label>
-                                                    <input type="date" class="form-control" name="tanggal_perolehan" value="<?= esc($asset['tanggal_perolehan']); ?>">
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <label class="form-label">Nilai Perolehan</label>
-                                                    <input type="text" class="form-control" name="nilai_perolehan" value="<?= esc($asset['nilai_perolehan']); ?>">
-                                                </div>
-                                            </div>
-
-                                            <div class="mt-3">
-                                                <label class="form-label">Detail</label>
-                                                <textarea class="form-control" name="detail"><?= esc($asset['detail']); ?></textarea>
-                                            </div>
-
-                                            <div class="row mt-2">
-                                                <div class="col-md-6">
-                                                    <label class="form-label">Kategori</label>
-                                                    <select class="form-control" name="kategori_id">
-                                                        <option value="1" <?= $asset['kategori_id'] == 1 ? 'selected' : ''; ?>>APBN</option>
-                                                    </select>
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <label class="form-label">Kondisi</label>
-                                                    <select class="form-control" name="kondisi">
-                                                        <option value="Baik" <?= $asset['kondisi'] == 'Baik' ? 'selected' : ''; ?>>Baik</option>
-                                                        <option value="Rusak Ringan" <?= $asset['kondisi'] == 'Rusak Ringan' ? 'selected' : ''; ?>>Rusak Ringan</option>
-                                                        <option value="Rusak Berat" <?= $asset['kondisi'] == 'Rusak Berat' ? 'selected' : ''; ?>>Rusak Berat</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-
-                                            <div class="modal-footer mt-3">
-                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                                                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
+    <!-- Modal Edit Barang -->
+    <div class="modal fade" id="modalEditBarang" tabindex="-1" aria-labelledby="modalEditBarangLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalEditBarangLabel">Edit Barang</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form action="<?= base_url('barang/update/' . $asset['id']); ?>" method="post">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">Nama Barang</label>
+                                <input type="text" class="form-control" name="nama_barang" 
+                                    value="<?= esc($asset['nama_barang']); ?>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Kode Barang</label>
+                                <input type="text" class="form-control" name="kode_barang" 
+                                    value="<?= esc($asset['kode_barang']); ?>">
                             </div>
                         </div>
-                        <!-- Load Bootstrap JS -->
-                        <script src="<?= base_url('assets/js/bootstrap.bundle.min.js'); ?>"></script>
-                        </body>
-                        </html>
+
+                        <div class="row mt-2">
+                            <div class="col-md-6">
+                                <label class="form-label">Merk</label>
+                                <input type="text" class="form-control" name="merk" 
+                                    value="<?= esc($asset['merk']); ?>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">NUP</label>
+                                <input type="text" class="form-control" name="NUP" 
+                                    value="<?= esc($asset['NUP']); ?>">
+                            </div>
+                        </div>
+
+                        <div class="row mt-2">
+                            <div class="col-md-6">
+                                <label class="form-label">Tanggal Perolehan</label>
+                                <input type="date" class="form-control" name="tanggal_perolehan" 
+                                    value="<?= esc($asset['tanggal_perolehan']); ?>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Nilai Perolehan</label>
+                                <input type="text" class="form-control" name="nilai_perolehan" 
+                                    value="<?= esc($asset['nilai_perolehan']); ?>">
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <label class="form-label">Detail</label>
+                            <textarea class="form-control" name="detail"><?= esc($asset['detail']); ?></textarea>
+                        </div>
+
+                        <div class="row mt-2">
+                            <div class="col-md-6">
+                                <label class="form-label">Kategori</label>
+                                <select class="form-control" name="kategori_id">
+                                    <option value="1" <?= $asset['kategori_id'] == 1 ? 'selected' : ''; ?>>APBN</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Kondisi</label>
+                                <select class="form-control" name="kondisi">
+                                    <option value="Baik" <?= $asset['kondisi'] == 'Baik' ? 'selected' : ''; ?>>Baik</option>
+                                    <option value="Rusak Ringan" <?= $asset['kondisi'] == 'Rusak Ringan' ? 'selected' : ''; ?>>Rusak Ringan</option>
+                                    <option value="Rusak Berat" <?= $asset['kondisi'] == 'Rusak Berat' ? 'selected' : ''; ?>>Rusak Berat</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer mt-3">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                        </div>
                     </form>
                 </div>
             </div>
         </div>
     </div>
+<!-- Load Bootstrap JS -->
+<script src="<?= base_url('assets/js/bootstrap.bundle.min.js'); ?>"></script>
+</body>
+</html>
+           
