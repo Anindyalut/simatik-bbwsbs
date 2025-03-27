@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Data Kode Barang</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css') ?>">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<div class="container mt-4">
+    <h3 class="mb-3">Master Data Kode Barang</h3>
+    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#modalTambahKode">
+        + Tambah Kode Barang
+    </button>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Kode Barang</th>
+                <th>Nama Barang</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="kodeBarangTableBody">
+            <tr>
+                <td colspan="3" class="text-center">Memuat data...</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal Tambah Kode Barang -->
+<div class="modal fade" id="modalTambahKode" tabindex="-1" aria-labelledby="modalLabelTambah" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalLabelTambah">Tambah Kode Barang</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formTambahKode">
+                    <input type="hidden" name="<?= csrf_token() ?>" value="<?= csrf_hash() ?>"> <!-- CSRF Token -->
+                    <div class="mb-3">
+                        <label for="kodeBarang" class="form-label">Kode Barang</label>
+                        <input type="text" class="form-control" id="kodeBarang" name="kode_barang" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="namaBarang" class="form-label">Nama Barang</label>
+                        <input type="text" class="form-control" id="namaBarang" name="nama_barang" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Tambah</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    loadKodeBarang();
+    document.getElementById("formTambahKode").addEventListener("submit", tambahKodeBarang);
+});
+
+function loadKodeBarang() {
+    fetch("<?= base_url('api/kode-barang') ?>")
+        .then(response => response.json())
+        .then(data => {
+            let tableBody = document.getElementById("kodeBarangTableBody");
+            tableBody.innerHTML = "";
+
+            if (!Array.isArray(data) || data.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="3" class="text-center">Tidak ada data.</td></tr>`;
+                return;
+            }
+
+            data.forEach(item => {
+                let row = `
+                    <tr id="row-${item.id}">
+                        <td>${item.kode_barang}</td>
+                        <td>${item.nama_barang}</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" onclick="deleteKode(${item.id})">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+        })
+        .catch(error => console.error("Error fetching data:", error));
+}
+
+function tambahKodeBarang(event) {
+    event.preventDefault();
+    
+    let form = document.getElementById("formTambahKode");
+    let formData = new FormData(form);
+
+    fetch("<?= base_url('api/kode-barang/add') ?>", {
+        method: "POST",
+        body: formData
+    })
+    .then(response => response.json())
+    .then(result => {
+        alert(result.message);
+        if (result.status === 'success') {
+            loadKodeBarang();
+            form.reset();
+
+            // Menutup modal dengan benar
+            let modalElement = document.getElementById('modalTambahKode');
+            let modalInstance = bootstrap.Modal.getInstance(modalElement);
+            if (!modalInstance) {
+                modalInstance = new bootstrap.Modal(modalElement);
+            }
+            modalInstance.hide();
+
+            // Hapus backdrop jika masih ada
+            modalElement.addEventListener('hidden.bs.modal', function () {
+                document.body.classList.remove('modal-open');
+                document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+            });
+        }
+    })
+    .catch(error => console.error("Error adding code:", error));
+}
+
+function deleteKode(id) {
+    if (confirm("Apakah Anda yakin ingin menghapus data ini?")) {
+        fetch(`<?= base_url('api/kode-barang') ?>/${id}`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" }
+        })
+        .then(response => response.json())
+        .then(result => {
+            alert(result.message);
+            if (result.status === "success") {
+                document.getElementById(`row-${id}`).remove();
+            }
+        })
+        .catch(error => console.error("Error deleting data:", error));
+    }
+}
+</script>
+</body>
+</html>

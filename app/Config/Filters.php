@@ -14,8 +14,13 @@ class Filters extends BaseConfig
 
     public array $globals = [
         'before' => [
-            'csrf' => ['except' => ['admin/delete/*', 'admin/add', 'masterdata/tambahBarangApbn','masterdata/tambahBarangNonApbn']]
-
+            'csrf' => ['except' => [
+                'admin/delete/*',
+                'admin/add',
+                'masterdata/tambahBarangApbn',
+                'masterdata/tambahBarangNonApbn',
+                'api/kode-barang/*' // Tambahkan ini
+            ]],
         ],
         'after' => [
             'toolbar',  

@@ -107,6 +107,11 @@
                             <i class="bi bi-person-lines-fill"></i> Master Data User
                         </a>
                     </li>
+                    <li>
+                        <a class="nav-link" href="#" data-target="master-kode">
+                            <i class="bi bi-key"></i> Master Kode
+                        </a>
+                    </li>
                 </ul>
             </li>
         </ul>
@@ -197,6 +202,11 @@
         <!-- Master User Content -->
         <div id="master-user" class="content">
             <?php echo view('admin/master_user'); ?>
+        </div>
+
+        <!-- Master Kode Content -->
+        <div id="master-kode" class="content">
+            <?php echo view('kode/master_kode'); ?>
         </div>
     </div>
 </div>

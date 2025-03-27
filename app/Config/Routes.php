@@ -41,7 +41,12 @@ $routes->post('masterdata/updateBarang', 'MasterData::updateBarang');
 $routes->post('barang/update/(:num)', 'MasterData::updateBarang/$1');
 
 
-
+// 🔹 Master Data Kode Barang
+$routes->get('/master-kode', 'KodeBarangController::masterKode'); // Halaman view
+$routes->get('/api/kode-barang', 'KodeBarangController::index'); // API get data
+$routes->post('api/kode-barang/add', 'KodeBarangController::create'); // API tambah data
+$routes->post('api/kode-barang/delete/(:num)', 'KodeBarangController::delete/$1');
+$routes->delete('api/kode-barang/(:num)', 'KodeBarangController::delete/$1'); // API hapus data
 
 
 
