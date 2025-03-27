@@ -8,7 +8,7 @@ class Filters extends BaseConfig
 {
     public array $aliases = [
         'csrf'       => \CodeIgniter\Filters\CSRF::class,
-        'toolbar'    => \CodeIgniter\Filters\DebugToolbar::class,  // ✅ Tambahkan ini
+        'toolbar'    => \CodeIgniter\Filters\DebugToolbar::class,  
         'roleFilter' => \App\Filters\RoleFilter::class, // Jika ada filter role
     ];
 
@@ -18,7 +18,7 @@ class Filters extends BaseConfig
 
         ],
         'after' => [
-            'toolbar',  // ✅ Pastikan ada ini
+            'toolbar',  
         ],
     ];
 }
