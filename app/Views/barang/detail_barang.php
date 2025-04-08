@@ -143,7 +143,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="formUpdateBarang" method="post">
+                    <form id="formUpdateBarang" method="post" enctype="multipart/form-data">
                         <?= csrf_field() ?>
                         <div class="row">
                             <div class="col-md-6">
@@ -203,6 +203,10 @@
                                 </select>
                             </div>
                         </div>
+                        <div class="mt-3">
+                            <label class="form-label">Upload Dokumentasi (bisa lebih dari 1)</label>
+                            <input type="file" name="dokumentasi[]" class="form-control" multiple>
+                        </div>
                         <div class="modal-footer mt-3">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
                             <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
@@ -214,6 +218,7 @@
     </div>
 <!-- Load Bootstrap JS -->
 <script src="<?= base_url('assets/js/bootstrap.bundle.min.js'); ?>"></script>
+<!-- Update Master Data -->
 <script>
 $('#formUpdateBarang').submit(function(e) {
     e.preventDefault();
@@ -221,20 +226,19 @@ $('#formUpdateBarang').submit(function(e) {
     const id = <?= $asset['id']; ?>;
     const url = "<?= base_url('barang/update/'); ?>" + id;
 
+    const formData = new FormData(this);
+
     $.ajax({
         url: url,
         method: 'POST',
-        data: $(this).serialize(),
+        data: formData,
+        processData: false,
+        contentType: false,
         dataType: 'json',
         success: function(response) {
             if (response.status === 'success') {
-                // Tampilkan notifikasi
                 alert(response.message);
-
-                // Tutup modal
                 $('#modalEditBarang').modal('hide');
-
-                // Optional: reload halaman buat nampilin data baru
                 location.reload();
             } else {
                 alert('Gagal memperbarui data.');

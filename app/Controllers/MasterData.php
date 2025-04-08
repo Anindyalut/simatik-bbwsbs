@@ -9,10 +9,11 @@ use CodeIgniter\Controller;
 class MasterData extends Controller
 {
     protected $masterDataModel;
-
+    protected $dokumentasiModel;
     public function __construct()
     {
         $this->masterDataModel = new MasterDataModel();
+        $this->dokumentasiModel = new DokumentasiModel();
     }
 
     public function master_data_apbn()
@@ -269,24 +270,38 @@ class MasterData extends Controller
     // API untuk update data barang 
     public function updateBarang($id)
     {
-        if ($this->request->isAJAX()) {
-            $data = [
-                'nama_barang' => $this->request->getPost('nama_barang'),
-                'kode_barang' => $this->request->getPost('kode_barang'),
-                'merk' => $this->request->getPost('merk'),
-                'NUP' => $this->request->getPost('NUP'),
-                'tanggal_perolehan' => $this->request->getPost('tanggal_perolehan'),
-                'nilai_perolehan' => $this->request->getPost('nilai_perolehan'),
-                'detail' => $this->request->getPost('detail'),
-                'kategori_id' => $this->request->getPost('kategori_id'),
-                'kondisi' => $this->request->getPost('kondisi'),
-            ];
+        $data = [
+            'nama_barang' => $this->request->getPost('nama_barang'),
+            'kode_barang' => $this->request->getPost('kode_barang'),
+            'merk' => $this->request->getPost('merk'),
+            'NUP' => $this->request->getPost('NUP'),
+            'tanggal_perolehan' => $this->request->getPost('tanggal_perolehan'),
+            'nilai_perolehan' => $this->request->getPost('nilai_perolehan'),
+            'detail' => $this->request->getPost('detail'),
+            'kategori_id' => $this->request->getPost('kategori_id'),
+            'kondisi' => $this->request->getPost('kondisi'),
+        ];
 
-            $this->masterDataModel->update($id, $data);
-            return $this->response->setJSON(['status' => 'success', 'message' => 'Data berhasil diperbarui']);
-        } else {
-            return redirect()->back()->with('error', 'Invalid request');
+        $this->masterDataModel->update($id, $data);
+
+        // Upload banyak dokumentasi
+        $files = $this->request->getFileMultiple('dokumentasi');
+
+        if ($files && count($files)) {
+            foreach ($files as $file) {
+                if ($file->isValid() && !$file->hasMoved()) {
+                    $newName = $file->getRandomName();
+                    $file->move('uploads/dokumentasi/', $newName);
+
+                    $this->dokumentasiModel->save([
+                        'barang_id' => $id,
+                        'file_path' => 'uploads/dokumentasi/' . $newName,
+                    ]);
+                }
+            }
         }
+
+        return $this->response->setJSON(['status' => 'success', 'message' => 'Data berhasil diperbarui']);
     }
 
 }
