@@ -6,6 +6,8 @@
     <title>Detail Barang</title>
     <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css'); ?>">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+
     <style>
         .header {
             background-color: #1A237E; 
@@ -30,7 +32,37 @@
                     <div class="card-body text-center">
                         <img src="<?= isset($gambarUtama['file_path']) ? base_url($gambarUtama['file_path']) : base_url('assets/img/default.png'); ?>" class="img-fluid mb-2">
                         <hr>
-                        <img src="<?= base_url('uploads/qrcodes/' . $asset['qr_code']); ?>" width="150">
+                        <div id="qrcode-container" style="display: flex; justify-content: center; align-items: center; height: 150px;">
+                            <div id="qrcode"></div>
+                        </div>
+                        <script>
+                            const kodeBarang = "<?= $asset['kode_barang']; ?>";
+                            const nup = "<?= $asset['NUP']; ?>";
+                            const qrData = kodeBarang + '-' + nup;
+
+                            new QRCode(document.getElementById("qrcode"), {
+                                text: qrData,
+                                width: 128,
+                                height: 128,
+                                colorDark: "#000000",
+                                colorLight: "#ffffff",
+                                correctLevel: QRCode.CorrectLevel.H
+                            });
+                        </script>
+                        <button class="btn btn-sm btn-success mt-2" onclick="downloadQR()">Download QR Code</button>
+
+                        <script>
+                            function downloadQR() {
+                                const qrCanvas = document.querySelector('#qrcode img') || document.querySelector('#qrcode canvas');
+                                const imgData = qrCanvas.src || qrCanvas.toDataURL("image/png");
+
+                                const a = document.createElement('a');
+                                a.href = imgData;
+                                a.download = 'qrcode.png';
+                                a.click();
+                            }
+                        </script>
+
                     </div>
                 </div>
             </div>

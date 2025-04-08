@@ -167,6 +167,12 @@
         }
     }
     $(document).ready(function() {
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+        });
+
         $('#kode_barang').change(function() {
             var selectedOption = $(this).find(':selected');
             $('#nama_barang').val(selectedOption.data('nama'));
@@ -175,9 +181,8 @@
         $('#formTambahBarang').submit(function(e) {
             e.preventDefault();
             var formData = new FormData(this);
-            
-            // Tambahkan CSRF token
-            formData.append('<?= csrf_token() ?>', '<?= csrf_hash() ?>');
+
+            // Tidak perlu manual append CSRF lagi di sini
 
             $.ajax({
                 url: "<?= base_url('masterdata/tambahBarangApbn') ?>",
@@ -195,6 +200,7 @@
             });
         });
     });
+
 </script>
 
 <!-- Bootstrap Bundle JS -->

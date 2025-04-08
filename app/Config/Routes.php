@@ -28,7 +28,7 @@ $routes->post('admin/save', 'AdminController::save'); // Simpan user
 // Master Data Barang
 $routes->get('barang/master_data_apbn', 'MasterData::master_data_apbn');
 $routes->get('barang/master_data_non_apbn', 'MasterData::master_data_non_apbn');
-$routes->get('masterdata/generateQrCode/(:any)/(:any)', 'MasterData::generateQrCode/$1/$2');
+
 $routes->post('masterdata/tambahBarangApbn', 'MasterData::tambahBarangApbn');
 $routes->post('masterdata/tambahBarangNonApbn', 'MasterData::tambahBarangNonApbn');
 $routes->post('/hapus_barang_apbn/(:num)', 'MasterData::hapusBarangApbn/$1');
@@ -49,6 +49,8 @@ $routes->post('api/kode-barang/delete/(:num)', 'KodeBarangController::delete/$1'
 $routes->delete('api/kode-barang/(:num)', 'KodeBarangController::delete/$1'); // API hapus data
 $routes->put('api/kode-barang/update/(:num)', 'KodeBarangController::update/$1'); // edit data
 
+$routes->get('masterdata/testlog', 'MasterData::testLog');
+$routes->get('MasterData/generateQRCode/(:segment)/(:segment)', 'MasterData::generateQRCode/$1/$2');
 
 
 

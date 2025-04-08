@@ -5,8 +5,6 @@ namespace App\Controllers;
 use App\Models\MasterDataModel;
 use App\Models\DokumentasiModel;
 use CodeIgniter\Controller;
-use chillerlan\QRCode\QRCode;
-use chillerlan\QRCode\QROptions;
 
 class MasterData extends Controller
 {
@@ -33,32 +31,6 @@ class MasterData extends Controller
         return view('barang/master_data_non_apbn', $data);
     }
 
-    // Generate QR Code berdasarkan kode_barang dan NUP
-    private function generateQRCode($kode_barang, $NUP)
-    {
-        $qrData = $kode_barang . '-' . $NUP;
-
-        $options = new QROptions([
-            'eccLevel' => QRCode::ECC_L,
-            'outputType' => QRCode::OUTPUT_IMAGE_PNG,
-            'scale' => 10,
-        ]);
-
-        $qrCode = (new QRCode($options))->render($qrData);
-
-        // Simpan QR Code ke file
-        $qrPath = WRITEPATH . 'uploads/qrcode_' . $kode_barang . '_' . $NUP . '.png';
-        file_put_contents($qrPath, $qrCode); // Perbaikan: tidak perlu base64_decode
-
-        return base_url('writable/uploads/qrcode_' . $kode_barang . '_' . $NUP . '.png');
-    }
-
-    public function qr_code($kode_barang, $NUP)
-    {
-        $qrPath = FCPATH . 'uploads/qrcode_' . $kode_barang . '_' . $NUP . '.png';
-    file_put_contents($qrPath, $qrCode);
-    return base_url('uploads/qrcode_' . $kode_barang . '_' . $NUP . '.png');
-    }
 
     public function index()
     {
@@ -93,6 +65,13 @@ class MasterData extends Controller
             'gambarUtama' => $gambarUtama
         ]);
     }
+    public function testLog()
+    {
+        log_message('error', '🔥 Ini log error test dari method testLog');
+        log_message('info', 'ℹ️ Ini log info test dari method testLog');
+
+        return $this->response->setJSON(['status' => 'ok']);
+    }
 
     public function tambahBarangApbn()
     {
@@ -108,6 +87,7 @@ class MasterData extends Controller
         ]);
     
         if (!$validation->withRequest($this->request)->run()) {
+            log_message('error', 'Validasi gagal: ' . print_r($validation->getErrors(), true)); // 🔥 Log error validasi
             return $this->response->setJSON([
                 'status' => 'error',
                 'message' => $validation->getErrors()
@@ -117,12 +97,13 @@ class MasterData extends Controller
         // Cek apakah kode_nama_id valid
         $kodeNama = $this->masterDataModel->getKodeNamaById($this->request->getPost('kode_nama_id'));
         if (!$kodeNama) {
+            log_message('error', 'Kode Nama ID tidak ditemukan: ' . $this->request->getPost('kode_nama_id')); // 🔥 Log error kode_nama_id
             return $this->response->setJSON([
                 'status' => 'error',
                 'message' => 'Kode barang tidak ditemukan.'
             ]);
         }
-    
+
         // Data yang akan disimpan ke tabel barang
         $data = [
             'kode_nama_id' => $this->request->getPost('kode_nama_id'),
@@ -133,12 +114,14 @@ class MasterData extends Controller
             'detail' => $this->request->getPost('detail'),
             'tanggal_perolehan' => $this->request->getPost('tanggal_perolehan'),
             'nilai_perolehan' => $this->request->getPost('nilai_perolehan'),
-            'qr_code' => $this->generateQRCode($kodeNama['kode_barang'], $this->request->getPost('NUP')),
         ];
-    
+
+        log_message('info', 'Data Barang: ' . print_r($data, true));
+
         // Insert ke tabel barang
         $inserted = $this->masterDataModel->insert($data);
         if (!$inserted) {
+            log_message('error', 'Insert barang gagal. Error model: ' . print_r($this->masterDataModel->errors(), true));
             return $this->response->setJSON([
                 'status' => 'error',
                 'message' => 'Gagal menyimpan data barang.',
@@ -147,14 +130,8 @@ class MasterData extends Controller
         }
         $barang_id = $this->masterDataModel->getInsertID(); 
     
-        if (!$barang_id) {
-            return $this->response->setJSON([
-                'status' => 'error',
-                'message' => 'Gagal menyimpan data barang.',
-                'errors' => $this->masterDataModel->errors()
-            ]);
-        }
-    
+        log_message('info', 'Barang berhasil diinsert dengan ID: ' . $barang_id);
+
         // Tambahkan Dokumentasi
         return $this->tambahDokumentasiApbn($barang_id);
     }
@@ -243,7 +220,6 @@ class MasterData extends Controller
             'detail' => $this->request->getPost('detail'),
             'tanggal_perolehan' => $this->request->getPost('tanggal_perolehan'),
             'nilai_perolehan' => $this->request->getPost('nilai_perolehan'),
-            'qr_code' => $this->generateQRCode($kodeNama['kode_barang'], $this->request->getPost('NUP')),
         ];
 
         $barang_id = $this->masterDataModel->insert($data, true);
