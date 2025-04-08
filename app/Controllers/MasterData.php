@@ -137,12 +137,15 @@ class MasterData extends Controller
         ];
     
         // Insert ke tabel barang
-        $this->masterDataModel->insert($data);
-        if (!$this->masterDataModel->insert($data)) {
-            return $this->response->setJSON(['status' => 'error', 'message' => 'Gagal menyimpan data barang.', 'errors' => $this->masterDataModel->errors()]);
+        $inserted = $this->masterDataModel->insert($data);
+        if (!$inserted) {
+            return $this->response->setJSON([
+                'status' => 'error',
+                'message' => 'Gagal menyimpan data barang.',
+                'errors' => $this->masterDataModel->errors()
+            ]);
         }
-        $barang_id = $this->masterDataModel->getInsertID();
-        
+        $barang_id = $this->masterDataModel->getInsertID(); 
     
         if (!$barang_id) {
             return $this->response->setJSON([
@@ -275,71 +278,36 @@ class MasterData extends Controller
         return $this->response->setJSON(['status' => 'success', 'message' => 'Barang dan dokumentasi berhasil disimpan.']);
     }
 
-
     public function hapusBarangApbn($id)
     {
         $this->masterDataModel->delete($id);
         return $this->response->setJSON(['status' => 'success', 'message' => 'Barang berhasil dihapus']);
     }
 
-    public function tambahBarang()
+    // API untuk mendapatkan data barang berdasarkan ID
+    public function getBarang($id)
     {
-        $barangModel = new MasterDataModel();
-
-        // Ambil data dari request
-        $data = [
-            'kode_barang'      => $this->request->getPost('kode_barang'),
-            'nama_barang'      => $this->request->getPost('nama_barang'),
-            'nup'              => $this->request->getPost('nup'),
-            'merk'             => $this->request->getPost('merk'),
-            'kategori'         => $this->request->getPost('kategori'),
-            'nilai_perolehan'  => $this->request->getPost('nilai_perolehan'),
-            'tanggal_perolehan'=> $this->request->getPost('tanggal_perolehan'),
-            'kondisi'          => $this->request->getPost('kondisi'),
-            'detail'           => $this->request->getPost('detail'),
-        ];
-
-        // Handle upload file dokumentasi
-        $files = $this->request->getFiles();
-        if ($files && isset($files['dokumentasi'])) {
-            $uploadedFiles = [];
-            foreach ($files['dokumentasi'] as $file) {
-                if ($file->isValid() && !$file->hasMoved()) {
-                    $newName = $file->getRandomName();
-                    $file->move('uploads/dokumentasi/', $newName);
-                    $uploadedFiles[] = $newName;
-                }
-            }
-            // Simpan nama file dalam bentuk JSON jika lebih dari satu
-            $data['dokumentasi'] = json_encode($uploadedFiles);
-        }
-
-        // Insert ke database
-        $barangModel->insert($data);
-
-        return redirect()->to('/masterdata')->with('success', 'Barang berhasil ditambahkan!');
+        $barang = $this->masterDataModel->getBarangById($id);
+        return $this->response->setJSON($barang);
     }
 
+    // API untuk update data barang 
+    public function updateBarang($id)
+    {
+        $data = [
+            'nama_barang' => $this->request->getPost('nama_barang'),
+            'kode_barang' => $this->request->getPost('kode_barang'),
+            'merk' => $this->request->getPost('merk'),
+            'NUP' => $this->request->getPost('NUP'),
+            'tanggal_perolehan' => $this->request->getPost('tanggal_perolehan'),
+            'nilai_perolehan' => $this->request->getPost('nilai_perolehan'),
+            'detail' => $this->request->getPost('detail'),
+            'kategori_id' => $this->request->getPost('kategori_id'),
+            'kondisi' => $this->request->getPost('kondisi'),
+        ];
 
-// API untuk mendapatkan data barang berdasarkan ID
-public function getBarang($id)
-{
-    $barang = $this->masterDataModel->getBarangById($id);
-    return $this->response->setJSON($barang);
-}
-
-// API untuk update data barang
-public function updateBarang()
-{
-    $id = $this->request->getPost('id');
-    $data = [
-        'merk' => $this->request->getPost('merk'),
-        'kondisi' => $this->request->getPost('kondisi'),
-        'detail' => $this->request->getPost('detail')
-    ];
-
-    $this->masterDataModel->updateBarang($id, $data);
-    return $this->response->setJSON(['status' => 'success', 'message' => 'Data berhasil diperbarui']);
-}
+        $this->masterDataModel->update($id, $data); // ✅ ID diberikan
+        return $this->response->setJSON(['status' => 'success', 'message' => 'Data berhasil diperbarui']);
+    }
 
 }

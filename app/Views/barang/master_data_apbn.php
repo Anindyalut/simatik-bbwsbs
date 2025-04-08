@@ -69,7 +69,7 @@
                     <?= csrf_field() ?>
 
                     <div class="row">
-                    <!-- Kode Barang dipindah ke kiri -->
+                    <!-- Kode Barang di kiri -->
                     <div class="col-md-6">
                         <label for="kode_barang" class="form-label">Kode Barang</label>
                         <select id="kode_barang" name="kode_barang" class="form-select">
@@ -82,7 +82,7 @@
                         </select>
                     </div>
 
-                    <!-- Nama Barang dipindah ke kanan -->
+                    <!-- Nama Barang di kanan -->
                     <div class="col-md-6">
                         <label for="nama_barang" class="form-label">Nama Barang</label>
                         <input type="text" id="nama_barang" name="nama_barang" class="form-control" readonly>
@@ -180,7 +180,7 @@
             formData.append('<?= csrf_token() ?>', '<?= csrf_hash() ?>');
 
             $.ajax({
-                url: "<?= base_url('masterdata/tambahBarang') ?>",
+                url: "<?= base_url('masterdata/tambahBarangApbn') ?>",
                 type: "POST",
                 data: formData,
                 contentType: false,

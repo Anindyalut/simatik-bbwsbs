@@ -112,16 +112,15 @@
                 </div>
                 <div class="modal-body">
                     <form action="<?= base_url('barang/update/' . $asset['id']); ?>" method="post">
+                        <?= csrf_field() ?>
                         <div class="row">
                             <div class="col-md-6">
                                 <label class="form-label">Nama Barang</label>
-                                <input type="text" class="form-control" name="nama_barang" 
-                                    value="<?= esc($asset['nama_barang']); ?>">
+                                <input type="text" class="form-control" value="<?= esc($asset['nama_barang']); ?>" readonly>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Kode Barang</label>
-                                <input type="text" class="form-control" name="kode_barang" 
-                                    value="<?= esc($asset['kode_barang']); ?>">
+                                <input type="text" class="form-control" value="<?= esc($asset['kode_barang']); ?>" readonly>
                             </div>
                         </div>
 
