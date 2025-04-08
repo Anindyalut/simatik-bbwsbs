@@ -42,7 +42,7 @@
                             </span>
                         </td>
                         <td>
-                            <a href="<?= base_url('barang/detail_barang_apbn/' . $asset['id']); ?>" class="btn btn-primary btn-sm"><i class="fa fa-eye"></i></a> 
+                            <a href="<?= base_url('barang/detail_barang/' . $asset['id']); ?>" class="btn btn-primary btn-sm"><i class="fa fa-eye"></i></a> 
                             <a href="javascript:void(0);" class="btn btn-danger btn-sm" onclick="deleteBarang(<?= $asset['id'] ?>)"><i class="fas fa-trash-alt"></i></a>
                         </td>
                     </tr>

@@ -17,13 +17,12 @@
 <div class="container mt-4">
     <h3 class="mb-3">Master Data User</h3>
     <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addUserModal">
-        + Add User
+        + Tambah User
     </button>
 
     <table class="table table-striped">
         <thead>
             <tr>
-                <th>ID</th>
                 <th>Username</th>
                 <th>Email</th>
                 <th>Role</th>
@@ -94,7 +93,6 @@ function loadAdmins() {
             } else {
                 tableBody.innerHTML = data.map(admin => `
                     <tr>
-                        <td>${admin.id}</td>
                         <td>${admin.username}</td>
                         <td>${admin.email}</td>
                         <td>${admin.role}</td>

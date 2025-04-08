@@ -20,7 +20,6 @@
     <table class="table table-striped">
         <thead>
             <tr>
-                <th>ID</th>
                 <th>Username</th>
                 <th>Email</th>
                 <th>Role</th>
@@ -89,7 +88,6 @@ function loadAdmins() {
             } else {
                 tableBody.innerHTML = data.map(admin => `
                     <tr>
-                        <td>${admin.id}</td>
                         <td>${admin.username}</td>
                         <td>${admin.email}</td>
                         <td>${admin.role}</td>

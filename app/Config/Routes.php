@@ -34,7 +34,7 @@ $routes->post('masterdata/tambahBarangNonApbn', 'MasterData::tambahBarangNonApbn
 $routes->post('/hapus_barang_apbn/(:num)', 'MasterData::hapusBarangApbn/$1');
 
 $routes->get('masterdata/(:segment)', 'MasterData::qr_code/$1');
-$routes->get('barang/detail_barang_apbn/(:num)', 'MasterData::detail_barang_apbn/$1');
+$routes->get('barang/detail_barang/(:num)', 'MasterData::detail_barang/$1');
 
 $routes->get('masterdata/getBarang/(:num)', 'MasterData::getBarang/$1');
 $routes->post('masterdata/updateBarang', 'MasterData::updateBarang');

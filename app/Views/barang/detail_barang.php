@@ -143,7 +143,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form action="<?= base_url('barang/update/' . $asset['id']); ?>" method="post">
+                    <form id="formUpdateBarang" method="post">
                         <?= csrf_field() ?>
                         <div class="row">
                             <div class="col-md-6">
@@ -207,13 +207,47 @@
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
                             <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
                         </div>
-                    </form>
+                    </>
                 </div>
             </div>
         </div>
     </div>
 <!-- Load Bootstrap JS -->
 <script src="<?= base_url('assets/js/bootstrap.bundle.min.js'); ?>"></script>
+<script>
+$('#formUpdateBarang').submit(function(e) {
+    e.preventDefault();
+
+    const id = <?= $asset['id']; ?>;
+    const url = "<?= base_url('barang/update/'); ?>" + id;
+
+    $.ajax({
+        url: url,
+        method: 'POST',
+        data: $(this).serialize(),
+        dataType: 'json',
+        success: function(response) {
+            if (response.status === 'success') {
+                // Tampilkan notifikasi
+                alert(response.message);
+
+                // Tutup modal
+                $('#modalEditBarang').modal('hide');
+
+                // Optional: reload halaman buat nampilin data baru
+                location.reload();
+            } else {
+                alert('Gagal memperbarui data.');
+            }
+        },
+        error: function(xhr) {
+            console.error(xhr.responseText);
+            alert('Terjadi kesalahan saat mengupdate.');
+        }
+    });
+});
+</script>
+
 </body>
 </html>
            

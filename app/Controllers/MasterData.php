@@ -31,7 +31,6 @@ class MasterData extends Controller
         return view('barang/master_data_non_apbn', $data);
     }
 
-
     public function index()
     {
         $data['assets'] = $this->masterDataModel->getAllBarang();
@@ -39,7 +38,7 @@ class MasterData extends Controller
 
         return view('barang/master_data_apbn', $data);
     }
-    public function detail_barang_apbn($id)
+    public function detail_barang($id)
     {
         $model = new MasterDataModel();
         $asset = $model->select('barang.*, kode_nama.nama_barang, kode_nama.kode_barang, kategori.nama AS kategori_nama')
@@ -59,7 +58,7 @@ class MasterData extends Controller
         // Ambil satu gambar pertama sebagai gambar utama
         $gambarUtama = !empty($dokumentasi) ? $dokumentasi[0] : null;
 
-        return view('barang/detail_barang_apbn', [
+        return view('barang/detail_barang', [
             'asset' => $asset,
             'dokumentasi' => $dokumentasi,
             'gambarUtama' => $gambarUtama
@@ -270,20 +269,24 @@ class MasterData extends Controller
     // API untuk update data barang 
     public function updateBarang($id)
     {
-        $data = [
-            'nama_barang' => $this->request->getPost('nama_barang'),
-            'kode_barang' => $this->request->getPost('kode_barang'),
-            'merk' => $this->request->getPost('merk'),
-            'NUP' => $this->request->getPost('NUP'),
-            'tanggal_perolehan' => $this->request->getPost('tanggal_perolehan'),
-            'nilai_perolehan' => $this->request->getPost('nilai_perolehan'),
-            'detail' => $this->request->getPost('detail'),
-            'kategori_id' => $this->request->getPost('kategori_id'),
-            'kondisi' => $this->request->getPost('kondisi'),
-        ];
+        if ($this->request->isAJAX()) {
+            $data = [
+                'nama_barang' => $this->request->getPost('nama_barang'),
+                'kode_barang' => $this->request->getPost('kode_barang'),
+                'merk' => $this->request->getPost('merk'),
+                'NUP' => $this->request->getPost('NUP'),
+                'tanggal_perolehan' => $this->request->getPost('tanggal_perolehan'),
+                'nilai_perolehan' => $this->request->getPost('nilai_perolehan'),
+                'detail' => $this->request->getPost('detail'),
+                'kategori_id' => $this->request->getPost('kategori_id'),
+                'kondisi' => $this->request->getPost('kondisi'),
+            ];
 
-        $this->masterDataModel->update($id, $data); // ✅ ID diberikan
-        return $this->response->setJSON(['status' => 'success', 'message' => 'Data berhasil diperbarui']);
+            $this->masterDataModel->update($id, $data);
+            return $this->response->setJSON(['status' => 'success', 'message' => 'Data berhasil diperbarui']);
+        } else {
+            return redirect()->back()->with('error', 'Invalid request');
+        }
     }
 
 }
