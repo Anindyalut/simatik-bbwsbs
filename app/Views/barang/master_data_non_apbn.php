@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= csrf_hash() ?>">
-    <title>Master Data Aset Non-APBN</title>
+    <title>Master Data Aset KPISDA</title>
 
     <!-- Bootstrap & Font Awesome -->
     <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css') ?>">
@@ -16,7 +16,7 @@
 <body>
 
 <div class="container mt-4">
-    <h3 class="mb-3">Data Barang KPISDA</h3>
+    <h3 class="mb-3">Data Barang Internal KPISDA</h3>
     <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#modalTambahBarang">
     + Tambah Barang</button>
 
@@ -61,7 +61,6 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Tambah Barang Internal KPISDA</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <form id="formTambahBarang" enctype="multipart/form-data">

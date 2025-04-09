@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\KodeBarangModel;
+use App\Models\KategoriModel;
 use CodeIgniter\RESTful\ResourceController;
 
 class KodeBarangController extends ResourceController
@@ -15,16 +16,34 @@ class KodeBarangController extends ResourceController
     }
 
     // **Menampilkan Halaman Master Kode Barang**
-    public function masterKode()
+    public function halamanMasterKode()
     {
-        return view('kode/master_kode'); // Sesuai dengan lokasi view kamu
+        $kategoriModel = new KategoriModel();
+        $kategoriList = $kategoriModel->findAll();
+
+        $db = \Config\Database::connect();
+        $builder = $db->table('kode_nama'); // Ganti 'kode_barang' jika memang nama tabelnya 'kode_nama'
+        $builder->select('kode_nama.*, kategori.nama as nama_kategori');
+        $builder->join('kategori', 'kategori.id = kode_nama.kategori_id', 'left');
+        $kodeBarang = $builder->get()->getResultArray();
+
+        return view('kode/master_kode', [
+            'kodeBarang' => $kodeBarang,
+            'kategoriList' => $kategoriList
+        ]);
     }
 
     // **API untuk mengambil data kode barang**
     public function index()
     {
-        $data = $this->kodeBarangModel->findAll();
-        return $this->response->setStatusCode(200)->setJSON($data);
+        $db = \Config\Database::connect();
+        $builder = $db->table('kode_nama');
+        $builder->select('kode_nama.*, kategori.nama as nama_kategori');
+        $builder->join('kategori', 'kategori.id = kode_nama.kategori_id', 'left');
+
+        $data = $builder->get()->getResultArray();
+
+        return $this->response->setJSON($data);
     }
 
     // **Tambah kode barang**
@@ -32,23 +51,22 @@ class KodeBarangController extends ResourceController
     {
         $kodeBarang = $this->request->getPost('kode_barang');
         $namaBarang = $this->request->getPost('nama_barang');
+        $kategoriId = $this->request->getPost('kategori_id'); // <-- gunakan nama field sesuai DB
 
-        if (!$kodeBarang || !$namaBarang) {
+        if (!$kodeBarang || !$namaBarang || !$kategoriId) {
             return $this->response->setJSON([
                 'status' => 'error',
-                'message' => 'Kode Barang dan Nama Barang wajib diisi.'
+                'message' => 'Semua field wajib diisi.'
             ]);
         }
 
         $data = [
             'kode_barang' => $kodeBarang,
-            'nama_barang' => $namaBarang
+            'nama_barang' => $namaBarang,
+            'kategori_id' => $kategoriId // <-- pastikan pakai nama kolom DB
         ];
 
-        $model = new \App\Models\KodeBarangModel();
-        $insert = $model->insert($data);
-
-        if ($insert) {
+        if ($this->kodeBarangModel->insert($data)) {
             return $this->response->setJSON([
                 'status' => 'success',
                 'message' => 'Data berhasil ditambahkan.'
@@ -76,7 +94,12 @@ class KodeBarangController extends ResourceController
         $json = file_get_contents("php://input");
         $data = json_decode($json, true);
 
-        if (!$data || empty($data['kode_barang']) || empty($data['nama_barang'])) {
+        if (
+            !$data || 
+            empty($data['kode_barang']) || 
+            empty($data['nama_barang']) || 
+            empty($data['kategori_id']) 
+        ) {
             return $this->response->setJSON([
                 'status' => 'error',
                 'message' => 'Data tidak boleh kosong'
@@ -86,6 +109,7 @@ class KodeBarangController extends ResourceController
         $updateData = [
             'kode_barang' => $data['kode_barang'],
             'nama_barang' => $data['nama_barang'],
+            'kategori_id' => $data['kategori_id']
         ];
 
         if ($kodeBarangModel->update($id, $updateData)) {
@@ -115,5 +139,5 @@ class KodeBarangController extends ResourceController
             return $this->response->setJSON(['status' => 'error', 'message' => 'Data tidak ditemukan']);
         }
     }
-
+    
 }

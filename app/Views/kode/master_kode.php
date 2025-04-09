@@ -23,12 +23,13 @@
             <tr>
                 <th>Kode Barang</th>
                 <th>Nama Barang</th>
+                <th>Kategori</th> 
                 <th>Action</th>
             </tr>
         </thead>
         <tbody id="kodeBarangTableBody">
             <tr>
-                <td colspan="3" class="text-center">Memuat data...</td>
+                <td colspan="4" class="text-center">Memuat data...</td>
             </tr>
         </tbody>
     </table>
@@ -52,6 +53,15 @@
                     <div class="mb-3">
                         <label for="namaBarang" class="form-label">Nama Barang</label>
                         <input type="text" class="form-control" id="namaBarang" name="nama_barang" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="kategori" class="form-label">Kategori</label>
+                        <select class="form-select" id="kategori" name="id_kategori" required>
+                            <option value="">-- Pilih Kategori --</option>
+                            <?php foreach ($kategoriList as $kategori): ?>
+                                <option value="<?= $kategori['id'] ?>"><?= $kategori['nama'] ?></option>
+                            <?php endforeach; ?>
+                        </select>
                     </div>
                     <button type="submit" class="btn btn-primary">Tambah</button>
                 </form>
@@ -78,6 +88,16 @@
                         <label for="editNamaBarang" class="form-label">Nama Barang</label>
                         <input type="text" class="form-control" id="editNamaBarang" name="nama_barang" required>
                     </div>
+            
+                    <div class="mb-3">
+                        <label for="editKategori" class="form-label">Kategori</label>
+                        <select id="editKategori" name="kategori_id" class="form-select" required>
+                            <?php foreach ($kategoriList as $kategori): ?>
+                                <option value="<?= $kategori['id'] ?>"><?= $kategori['nama'] ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    
                     <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
                 </form>
             </div>
@@ -95,11 +115,12 @@ function loadKodeBarang() {
     fetch("<?= base_url('api/kode-barang') ?>")
         .then(response => response.json())
         .then(data => {
+            console.log(data); 
             let tableBody = document.getElementById("kodeBarangTableBody");
             tableBody.innerHTML = "";
 
             if (!Array.isArray(data) || data.length === 0) {
-                tableBody.innerHTML = `<tr><td colspan="3" class="text-center">Tidak ada data.</td></tr>`;
+                tableBody.innerHTML = `<tr><td colspan="4" class="text-center">Tidak ada data.</td></tr>`;
                 return;
             }
 
@@ -108,8 +129,9 @@ function loadKodeBarang() {
                     <tr id="row-${item.id}">
                         <td>${item.kode_barang}</td>
                         <td>${item.nama_barang}</td>
+                        <td>${item.nama_kategori}</td>
                         <td>
-                            <button class="btn btn-warning btn-sm" onclick="showEditModal(${item.id}, '${item.kode_barang}', '${item.nama_barang}')">
+                            <button class="btn btn-warning btn-sm" onclick="showEditModal(${item.id}, '${item.kode_barang}', '${item.nama_barang}', ${item.id_kategori})">
                                 <i class="fa fa-edit"></i>
                             </button>
                             <button class="btn btn-danger btn-sm" onclick="deleteKode(${item.id})">
@@ -124,11 +146,12 @@ function loadKodeBarang() {
         .catch(error => console.error("Error fetching data:", error));
 }
 
-function showEditModal(id, kode_barang, nama_barang) {
+function showEditModal(id, kode_barang, nama_barang, kategori_id) {
     document.getElementById("editId").value = id;
     document.getElementById("editKodeBarang").value = kode_barang;
     document.getElementById("editNamaBarang").value = nama_barang;
-    
+    document.getElementById("editKategori").value = kategori_id; 
+
     let modal = new bootstrap.Modal(document.getElementById("modalEditKode"));
     modal.show();
 }
@@ -139,7 +162,8 @@ document.getElementById("formEditKode").addEventListener("submit", function(even
     let id = document.getElementById("editId").value;
     let data = {
         kode_barang: document.getElementById("editKodeBarang").value,
-        nama_barang: document.getElementById("editNamaBarang").value
+        nama_barang: document.getElementById("editNamaBarang").value,
+        kategori_id: document.getElementById("editKategori").value
     };
 
     fetch(`<?= base_url('api/kode-barang/update/') ?>${id}`, {
@@ -172,6 +196,7 @@ function tambahKodeBarang(event) {
     
     let form = document.getElementById("formTambahKode");
     let formData = new FormData(form);
+    formData.append("kategori_id", document.getElementById("kategori").value);
 
     fetch("<?= base_url('api/kode-barang/add') ?>", {
         method: "POST",

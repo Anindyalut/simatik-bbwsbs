@@ -29,6 +29,8 @@ class Dashboard extends Controller
 
         // Load model
         $barangModel = new MasterDataModel();
+        $kategoriModel = new KategoriModel(); 
+        $kategoriList = $kategoriModel->findAll(); // Ambil semua kategori
 
         // Hitung total aset
         $total_aset = $barangModel->countAll();
@@ -48,15 +50,17 @@ class Dashboard extends Controller
         $persen_apbn = $total_aset > 0 ? round(($jumlah_apbn / $total_aset) * 100) : 0;
         $persen_kpisda = $total_aset > 0 ? round(($jumlah_kpisda / $total_aset) * 100) : 0;
 
-        // Kirim ke view
+        // Kirim semua ke view, termasuk kategoriList
         return view('dashboard/superadmin', [
             'total_aset' => $total_aset,
             'jumlah_apbn' => $jumlah_apbn,
             'jumlah_kpisda' => $jumlah_kpisda,
             'persen_apbn' => $persen_apbn,
             'persen_kpisda' => $persen_kpisda,
+            'kategoriList' => $kategoriList // untuk master kode    
         ]);
     }
+
 
     public function adminapbn()
     {
