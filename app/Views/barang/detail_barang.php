@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css'); ?>">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
     <style>
         .header {
@@ -23,34 +24,39 @@
         }
 
         /* Panah Slider Custom */
-        .custom-arrow {
-            width: 36px;
-            height: 36px;
-            background-color: rgba(255, 255, 255, 0.85);
+        .carousel-control-prev, .carousel-control-next {
+            width: 40px;
+            height: 40px;
+            background-color: rgba(0, 0, 0, 0.7); /* lebih gelap dan jelas */
             border-radius: 50%;
             display: flex;
-            align-items: center;
             justify-content: center;
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: #6c757d;
-            box-shadow: 0 0 6px rgba(0, 0, 0, 0.15);
-            transition: background-color 0.3s ease;
-            cursor: pointer;
-            border: 1px solid #ddd;
-        }
-        .custom-arrow:hover {
-            background-color: rgba(255, 255, 255, 1);
-        }
-
-        .carousel-control-prev, .carousel-control-next {
-            width: auto;
+            align-items: center;
+            top: 50%;
+            transform: translateY(-50%);
+            position: absolute;
+            z-index: 10;
+            transition: background-color 0.3s;
             opacity: 1;
         }
-        .foto-carousel {
-            height: 300px; 
-            object-fit: cover;
-            object-position: center;
+
+        .carousel-control-prev {
+            left: 15px;
+        }
+
+        .carousel-control-next {
+            right: 15px;
+        }
+
+        .carousel-control-prev i,
+        .carousel-control-next i {
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .carousel-control-prev:hover,
+        .carousel-control-next:hover {
+            background-color: rgba(0, 0, 0, 0.9);
         }
     </style>
 </head>
@@ -70,15 +76,15 @@
                                         </div>
                                     <?php endforeach; ?>
                                 </div>
-                                <!-- Tombol Panah Custom -->
+                                <!-- Prev -->
                                 <button class="carousel-control-prev" type="button" data-bs-target="#fotoCarousel" data-bs-slide="prev">
-                                    <span class="custom-arrow" aria-hidden="true">&lt;</span>
-                                    <span class="visually-hidden">Previous</span>
+                                    <i class="fas fa-chevron-left"></i>
                                 </button>
+                                <!-- Next -->
                                 <button class="carousel-control-next" type="button" data-bs-target="#fotoCarousel" data-bs-slide="next">
-                                    <span class="custom-arrow" aria-hidden="true">&gt;</span>
-                                    <span class="visually-hidden">Next</span>
+                                    <i class="fas fa-chevron-right"></i>
                                 </button>
+
                             </div>
                         <?php else : ?>
                             <img src="<?= base_url('assets/img/default.png'); ?>" class="img-fluid mb-3">
