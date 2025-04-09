@@ -146,6 +146,76 @@ class MasterData extends Controller
         ]);
     }
 
+    public function tambahBarangKPISDA()
+    {
+        $masterDataModel = new MasterDataModel();
+        $dokumentasiModel = new DokumentasiModel();
+
+        // Ambil data dari form
+        $kodeNamaId = $this->request->getPost('kode_barang'); 
+        $merk = $this->request->getPost('merk');
+        $nup = $this->request->getPost('nup');
+        $tanggalPerolehan = $this->request->getPost('tanggal_perolehan');
+        $nilaiPerolehan = $this->request->getPost('nilai_perolehan');
+        $detail = $this->request->getPost('detail');
+        $kondisi = $this->request->getPost('kondisi');
+
+        // Kategori ID KPISDA
+        $kategoriId = 2;
+
+        // Validasi minimal
+        if (!$kodeNamaId || !$merk || !$nup) {
+            return $this->response->setJSON([
+                'status' => 'error',
+                'message' => 'Data tidak lengkap. Pastikan Kode Barang, Merk, dan NUP terisi.'
+            ]);
+        }
+
+        // Cek apakah kodeNamaId valid (ada di tabel)
+        $db = \Config\Database::connect();
+        $cekKode = $db->table('kode_nama')->getWhere(['id' => $kodeNamaId])->getRow();
+
+        if (!$cekKode) {
+            return $this->response->setJSON([
+                'status' => 'error',
+                'message' => 'Kode Barang tidak ditemukan di tabel kode_nama.'
+            ]);
+        }
+
+        // Simpan ke tabel barang
+        $barangId = $masterDataModel->insert([
+            'kode_nama_id' => $kodeNamaId,
+            'merk' => $merk,
+            'NUP' => $nup,
+            'tanggal_perolehan' => $tanggalPerolehan,
+            'nilai_perolehan' => $nilaiPerolehan,
+            'detail' => $detail,
+            'kategori_id' => $kategoriId,
+            'kondisi' => $kondisi,
+        ]);
+
+        // Simpan dokumentasi jika ada
+        $files = $this->request->getFileMultiple('dokumentasi');
+
+        if ($files && count($files)) {
+            foreach ($files as $file) {
+                if ($file->isValid() && !$file->hasMoved()) {
+                    $newName = $file->getRandomName();
+                    $file->move('uploads/dokumentasi/', $newName);
+
+                    $dokumentasiModel->save([
+                        'barang_id' => $barangId,
+                        'file_path' => 'uploads/dokumentasi/' . $newName,
+                    ]);
+                }
+            }
+        }
+
+        return $this->response->setJSON([
+            'status' => 'success',
+            'message' => 'Barang berhasil ditambahkan.'
+        ]);
+    }
 
     public function hapusBarang($id)
     {

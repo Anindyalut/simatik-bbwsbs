@@ -16,7 +16,7 @@
 <body>
 
 <div class="container mt-4">
-    <h3 class="mb-3">Data Barang Non-APBN</h3>
+    <h3 class="mb-3">Data Barang KPISDA</h3>
     <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#modalTambahBarang">
     + Tambah Barang</button>
 
@@ -41,7 +41,7 @@
                             </span>
                         </td>
                         <td>
-                            <a href="<?= base_url('barang/detail_barang_non_apbn/' . $asset['id']); ?>" class="btn btn-primary btn-sm"><i class="fa fa-eye"></i></a> 
+                            <a href="<?= base_url('barang/detail_barang/' . $asset['id']); ?>" class="btn btn-primary btn-sm"><i class="fa fa-eye"></i></a> 
                             <a href="javascript:void(0);" class="btn btn-danger btn-sm" onclick="deleteBarang(<?= $asset['id'] ?>)"><i class="fas fa-trash-alt"></i></a>
                         </td>
                     </tr>
@@ -111,7 +111,7 @@
                     <div class="row mt-2">
                         <div class="col-md-6">
                             <label for="kategori" class="form-label">Kategori</label>
-                            <input type="text" id="kategori" name="kategori" class="form-control" value="Non-APBN" readonly>
+                            <input type="text" id="kategori" name="kategori" class="form-control" value="Internal KPISDA" readonly>
                         </div>
                         <div class="col-md-6">
                             <label for="kondisi" class="form-label">Kondisi</label>
@@ -176,7 +176,7 @@
             var formData = new FormData(this);
 
             $.ajax({
-                url: "<?= base_url('masterdata/tambahBarangNonApbn') ?>",
+                url: "<?= base_url('masterdata/tambahBarangKPISDA') ?>",
                 type: "POST",
                 data: formData,
                 contentType: false,

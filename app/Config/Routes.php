@@ -30,7 +30,7 @@ $routes->get('barang/master_data_apbn', 'MasterData::master_data_apbn');
 $routes->get('barang/master_data_non_apbn', 'MasterData::master_data_non_apbn');
 
 $routes->post('masterdata/tambahBarangApbn', 'MasterData::tambahBarangApbn');
-$routes->post('masterdata/tambahBarangNonApbn', 'MasterData::tambahBarangNonApbn');
+$routes->post('masterdata/tambahBarangKPISDA', 'MasterData::tambahBarangKPISDA');
 $routes->post('/hapus_barang/(:num)', 'MasterData::hapusBarang/$1');
 
 $routes->get('masterdata/(:segment)', 'MasterData::qr_code/$1');
