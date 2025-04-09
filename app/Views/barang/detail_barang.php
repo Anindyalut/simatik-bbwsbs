@@ -19,8 +19,35 @@
         .info-box {
             background: #f8f9fa;
             padding: 10px;
-            border-radius: 5px;
+            border-radius: 5px
         }
+
+        /* Panah Slider Custom */
+        .custom-arrow {
+            width: 36px;
+            height: 36px;
+            background-color: rgba(255, 255, 255, 0.85);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #6c757d;
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.15);
+            transition: background-color 0.3s ease;
+            cursor: pointer;
+            border: 1px solid #ddd;
+        }
+        .custom-arrow:hover {
+            background-color: rgba(255, 255, 255, 1);
+        }
+
+        .carousel-control-prev, .carousel-control-next {
+            width: auto;
+            opacity: 1;
+        }
+
     </style>
 </head>
 <body>
@@ -39,12 +66,18 @@
                                         </div>
                                     <?php endforeach; ?>
                                 </div>
+                                <!-- Tombol Panah Custom -->
                                 <button class="carousel-control-prev" type="button" data-bs-target="#fotoCarousel" data-bs-slide="prev">
-                                    <span class="carousel-control-prev-icon"></span>
+                                    <span class="custom-arrow" aria-hidden="true">&lt;</span>
+                                    <span class="visually-hidden">Previous</span>
                                 </button>
                                 <button class="carousel-control-next" type="button" data-bs-target="#fotoCarousel" data-bs-slide="next">
-                                    <span class="carousel-control-next-icon"></span>
+                                    <span class="custom-arrow" aria-hidden="true">&gt;</span>
+                                    <span class="visually-hidden">Next</span>
                                 </button>
+
+
+
                             </div>
                         <?php else : ?>
                             <img src="<?= base_url('assets/img/default.png'); ?>" class="img-fluid mb-3">
