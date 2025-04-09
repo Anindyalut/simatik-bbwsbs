@@ -3,6 +3,9 @@
 namespace App\Controllers;
 
 use CodeIgniter\Controller;
+use App\Models\KodeBarangModel;
+use App\Models\KategoriModel;
+use App\Models\MasterDataModel;
 
 class Dashboard extends Controller
 {
@@ -23,7 +26,36 @@ class Dashboard extends Controller
     public function superadmin()
     {
         $this->checkLogin();
-        return view('dashboard/superadmin');
+
+        // Load model
+        $barangModel = new MasterDataModel();
+
+        // Hitung total aset
+        $total_aset = $barangModel->countAll();
+
+        // Hitung jumlah aset berdasarkan kategori
+        $jumlah_apbn = $barangModel
+            ->join('kategori', 'kategori.id = barang.kategori_id')
+            ->where('kategori.nama', 'APBN')
+            ->countAllResults();
+
+        $jumlah_kpisda = $barangModel
+            ->join('kategori', 'kategori.id = barang.kategori_id')
+            ->where('kategori.nama', 'Internal KPISDA')
+            ->countAllResults();
+
+        // Hitung persentase
+        $persen_apbn = $total_aset > 0 ? round(($jumlah_apbn / $total_aset) * 100) : 0;
+        $persen_kpisda = $total_aset > 0 ? round(($jumlah_kpisda / $total_aset) * 100) : 0;
+
+        // Kirim ke view
+        return view('dashboard/superadmin', [
+            'total_aset' => $total_aset,
+            'jumlah_apbn' => $jumlah_apbn,
+            'jumlah_kpisda' => $jumlah_kpisda,
+            'persen_apbn' => $persen_apbn,
+            'persen_kpisda' => $persen_kpisda,
+        ]);
     }
 
     public function adminapbn()
@@ -32,9 +64,4 @@ class Dashboard extends Controller
         return view('dashboard/adminapbn');
     }
 
-    public function adminnonapbn()
-    {
-        $this->checkLogin();
-        return view('dashboard/adminnonapbn');
-    }
 }

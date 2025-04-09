@@ -136,9 +136,11 @@
         <!-- Dashboard Content -->
         <div id="dashboard" class="content active mt-5">
             <div class="row">
+
+                <!-- Semua Aset -->
                 <div class="col-md-4">
                     <div class="card shadow-sm p-3">
-                        <h5 class="fw-bold primary-text">1.245</h5>
+                        <h5 class="fw-bold primary-text"><?= $total_aset ?></h5>
                         <p class="text-muted">Semua Aset</p>
                         <div class="primary-bg text-white p-2 rounded">
                             <span>Aset TIK: Semua</span>
@@ -147,27 +149,30 @@
                     </div>
                 </div>
 
+                <!-- Aset APBN -->
                 <div class="col-md-4">
                     <div class="card shadow-sm p-3">
-                        <h5 class="fw-bold primary-text">900</h5>
+                        <h5 class="fw-bold primary-text"><?= $jumlah_apbn ?></h5>
                         <p class="text-muted">Aset APBN</p>
                         <div class="primary-bg text-white p-2 rounded">
                             <span>Aset TIK: APBN</span>
-                            <span class="float-end">70%</span>
+                            <span class="float-end"><?= $persen_apbn ?>%</span>
                         </div>
                     </div>
                 </div>
 
+                <!-- Aset Internal KPISDA -->
                 <div class="col-md-4">
                     <div class="card shadow-sm p-3">
-                        <h5 class="fw-bold primary-text">345</h5>
+                        <h5 class="fw-bold primary-text"><?= $jumlah_kpisda ?></h5>
                         <p class="text-muted">Aset Internal KPISDA</p>
                         <div class="primary-bg text-white p-2 rounded">
                             <span>Aset TIK: Internal KPISDA</span>
-                            <span class="float-end">30%</span>
+                            <span class="float-end"><?= $persen_kpisda ?>%</span>
                         </div>
                     </div>
                 </div>
+
             </div>
         </div>
 

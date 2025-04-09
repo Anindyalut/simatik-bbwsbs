@@ -198,19 +198,18 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="modalEditBarangLabel">Edit Barang</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <form id="formUpdateBarang" method="post" enctype="multipart/form-data">
                         <?= csrf_field() ?>
                         <div class="row">
                             <div class="col-md-6">
-                                <label class="form-label">Nama Barang</label>
-                                <input type="text" class="form-control" value="<?= esc($asset['nama_barang']); ?>" readonly>
-                            </div>
-                            <div class="col-md-6">
                                 <label class="form-label">Kode Barang</label>
                                 <input type="text" class="form-control" value="<?= esc($asset['kode_barang']); ?>" readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Nama Barang</label>
+                                <input type="text" class="form-control" value="<?= esc($asset['nama_barang']); ?>" readonly>
                             </div>
                         </div>
 
