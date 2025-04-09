@@ -3,20 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Master Data Aset Internal KPISDA</title>
+    <meta name="csrf-token" content="<?= csrf_hash() ?>">
+    <title>Master Data Aset Non-APBN</title>
 
     <!-- Bootstrap & Font Awesome -->
     <link rel="stylesheet" href="<?= base_url('assets/css/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    
+
     <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 </head>
 <body>
 
 <div class="container mt-4">
-    <h3 class="mb-3">Data Barang Internal KPISDA</h3>
-    <button class="btn btn-primary mb-3" id="btnTambahBarang">+ Tambah Barang</button>
+    <h3 class="mb-3">Data Barang Non-APBN</h3>
+    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#modalTambahBarang">
+    + Tambah Barang</button>
 
     <table class="table table-bordered table-striped text-center">
         <thead class="thead-dark">
@@ -39,15 +41,14 @@
                             </span>
                         </td>
                         <td>
-                            <a href="<?= base_url('barang/detail_barang_apbn/' . $asset['id']); ?>" class=""><i class="fa fa-eye"></i></a>
-                            <a href="#" class="text-warning"><i class="fas fa-edit"></i></a>
-                            <a href="javascript:void(0);" class="text-danger" onclick="deleteBarang(<?= $asset['id'] ?>)"><i class="fas fa-trash-alt"></i></a>
+                            <a href="<?= base_url('barang/detail_barang_non_apbn/' . $asset['id']); ?>" class="btn btn-primary btn-sm"><i class="fa fa-eye"></i></a> 
+                            <a href="javascript:void(0);" class="btn btn-danger btn-sm" onclick="deleteBarang(<?= $asset['id'] ?>)"><i class="fas fa-trash-alt"></i></a>
                         </td>
                     </tr>
                 <?php endforeach; ?>
             <?php else : ?>
                 <tr>
-                    <td colspan="9" class="text-center">Tidak ada data aset.</td>
+                    <td colspan="9" class="text-center">Tidak ada data aset Non-APBN.</td>
                 </tr>
             <?php endif; ?>
         </tbody>
@@ -56,68 +57,86 @@
 
 <!-- Modal Tambah Barang -->
 <div class="modal fade" id="modalTambahBarang" tabindex="-1" aria-labelledby="modalTambahBarangLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Tambah Barang Internal KPISDA</h5>
+                <h5 class="modal-title">Tambah Barang Non-APBN</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <form id="formTambahBarang" enctype="multipart/form-data">
-                
-                    <div class="mb-3">
-                        <label for="kode_barang" class="form-label">Kode Barang</label>
-                        <select id="kode_barang" name="kode_barang" class="form-select">
-                            <option value="">Pilih Kode Barang</option>
-                            <?php foreach ($kode_barang_list as $kode): ?>
-                                <option value="<?= $kode['kode_barang'] ?>" data-nama="<?= $kode['nama_barang'] ?>">
-                                    <?= $kode['kode_barang'] ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
+                    <?= csrf_field() ?>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="kode_barang" class="form-label">Kode Barang</label>
+                            <select name="kode_barang" class="form-control" id="kode_barang" onchange="autoFillNamaBarang()">
+                                <option value="">Pilih Kode Barang</option>
+                                <?php foreach ($kode_barang_list as $kb): ?>
+                                    <option value="<?= $kb['id'] ?>" data-nama="<?= $kb['nama_barang'] ?>">
+                                        <?= $kb['kode_barang'] ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="nama_barang" class="form-label">Nama Barang</label>
+                            <input type="text" id="nama_barang" name="nama_barang" class="form-control" readonly>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label for="nama_barang" class="form-label">Nama Barang</label>
-                        <input type="text" id="nama_barang" name="nama_barang" class="form-control" readonly>
+                    
+                    <div class="row mt-2">
+                        <div class="col-md-6">
+                            <label for="merk" class="form-label">Merk</label>
+                            <input type="text" id="merk" name="merk" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="nup" class="form-label">NUP</label>
+                            <input type="text" id="nup" name="nup" class="form-control">
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label for="nup" class="form-label">NUP</label>
-                        <input type="text" id="nup" name="nup" class="form-control">
+
+                    <div class="row mt-2">
+                        <div class="col-md-6">
+                            <label for="tanggal_perolehan" class="form-label">Tanggal Perolehan</label>
+                            <input type="date" id="tanggal_perolehan" name="tanggal_perolehan" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="nilai_perolehan" class="form-label">Nilai Perolehan</label>
+                            <input type="number" id="nilai_perolehan" name="nilai_perolehan" class="form-control">
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label for="merk" class="form-label">Merk</label>
-                        <input type="text" id="merk" name="merk" class="form-control">
+
+                    <div class="row mt-2">
+                        <div class="col-md-6">
+                            <label for="kategori" class="form-label">Kategori</label>
+                            <input type="text" id="kategori" name="kategori" class="form-control" value="Non-APBN" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="kondisi" class="form-label">Kondisi</label>
+                            <select id="kondisi" name="kondisi" class="form-select">
+                                <option value="Baik">Baik</option>
+                                <option value="Rusak Ringan">Rusak Ringan</option>
+                                <option value="Rusak Berat">Rusak Berat</option>
+                            </select>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label for="kategori" class="form-label">Kategori</label>
-                        <input type="text" id="kategori" name="kategori" class="form-control" value="Internal KPISDA" readonly>
-                    </div>
-                    <div class="mb-3">
-                        <label for="nilai_perolehan" class="form-label">Nilai Perolehan</label>
-                        <input type="number" id="nilai_perolehan" name="nilai_perolehan" class="form-control">
-                    </div>
-                    <div class="mb-3">
-                        <label for="tanggal_perolehan" class="form-label">Tanggal Perolehan</label>
-                        <input type="date" id="tanggal_perolehan" name="tanggal_perolehan" class="form-control">
-                    </div>
-                    <div class="mb-3">
-                        <label for="kondisi" class="form-label">Kondisi</label>
-                        <select id="kondisi" name="kondisi" class="form-select">
-                            <option value="Baik">Baik</option>
-                            <option value="Rusak Ringan">Rusak Ringan</option>
-                            <option value="Rusak Berat">Rusak Berat</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
+
+                    <div class="mt-3">
                         <label for="detail" class="form-label">Detail</label>
                         <textarea id="detail" name="detail" class="form-control"></textarea>
                     </div>
-                    <div class="mb-3">
+
+                    <div class="mt-3">
                         <label for="dokumentasi" class="form-label">Dokumentasi</label>
                         <input type="file" id="dokumentasi" name="dokumentasi[]" multiple class="form-control">
                     </div>
 
-                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <div class="modal-footer mt-3">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan</button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -128,7 +147,7 @@
 <script>
     function deleteBarang(id) {
         if (confirm('Apakah Anda yakin ingin menghapus barang ini?')) {
-            fetch("<?= base_url('hapus_barang_apbn/') ?>" + id, {
+            fetch("<?= base_url('hapus_barang/') ?>" + id, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/x-www-form-urlencoded"
@@ -139,45 +158,42 @@
             .then(result => {
                 alert(result.message);
                 if (result.status === 'success') {
-                    location.reload(); // Refresh halaman setelah delete berhasil
+                    location.reload();
                 }
             })
             .catch(error => console.error("Error deleting data:", error));
         }
     }
-$(document).ready(function () {
-    $("#btnTambahBarang").click(function () {
-        $("#modalTambahBarang").modal("show");
-    });
 
-    $("#kode_barang").change(function () {
-        var selectedOption = $(this).find(":selected");
-        $("#nama_barang").val(selectedOption.data("nama"));
-    });
+    $(document).ready(function() {
+        $('#kode_barang').change(function() {
+            var selectedOption = $(this).find(':selected');
+            $('#nama_barang').val(selectedOption.data('nama'));
+        });
 
-    $("#formTambahBarang").submit(function (e) {
-        e.preventDefault();
-        var formData = new FormData(this);
+        $('#formTambahBarang').submit(function(e) {
+            e.preventDefault();
+            var formData = new FormData(this);
 
-        $.ajax({
-            url: "<?= base_url('masterdata/tambahBarangNonApbn') ?>",
-            type: "POST",
-            data: formData,
-            contentType: false,
-            processData: false,
-            success: function (response) {
-                alert("Data berhasil ditambahkan!");
-                location.reload();
-            },
-            error: function (xhr, status, error) {
-                console.log(xhr.responseText);
-                alert("Terjadi kesalahan: " + error);
-            }
+            $.ajax({
+                url: "<?= base_url('masterdata/tambahBarangNonApbn') ?>",
+                type: "POST",
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function(response) {
+                    alert("Barang berhasil ditambahkan!");
+                    location.reload();
+                },
+                error: function(xhr, status, error) {
+                    alert("Terjadi kesalahan: " + xhr.responseText);
+                }
+            });
         });
     });
-});
 </script>
 
+<!-- Bootstrap Bundle JS -->
 <script src="<?= base_url('assets/js/bootstrap.bundle.min.js') ?>"></script>
 </body>
 </html>

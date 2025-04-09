@@ -147,7 +147,7 @@ class MasterData extends Controller
     }
 
 
-    public function hapusBarangApbn($id)
+    public function hapusBarang($id)
     {
         $this->masterDataModel->delete($id);
         return $this->response->setJSON(['status' => 'success', 'message' => 'Barang berhasil dihapus']);

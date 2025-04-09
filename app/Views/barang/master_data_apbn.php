@@ -150,7 +150,7 @@
 <script>
      function deleteBarang(id) {
         if (confirm('Apakah Anda yakin ingin menghapus barang ini?')) {
-            fetch("<?= base_url('hapus_barang_apbn/') ?>" + id, {
+            fetch("<?= base_url('hapus_barang/') ?>" + id, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/x-www-form-urlencoded"
