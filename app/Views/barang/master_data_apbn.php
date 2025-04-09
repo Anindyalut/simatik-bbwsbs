@@ -61,7 +61,7 @@
     <div class="modal-dialog modal-lg"> <!-- Perubahan ukuran modal agar lebih panjang -->
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Tambah Barang</h5>
+                <h5 class="modal-title">Tambah Barang APBN</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
@@ -88,7 +88,7 @@
                         <input type="text" id="nama_barang" name="nama_barang" class="form-control" readonly>
                     </div>
                 </div>
-                
+
                     <div class="row mt-2">
                         <div class="col-md-6">
                             <label for="merk" class="form-label">Merk</label>
