@@ -113,7 +113,7 @@ function loadKodeBarang() {
                                 <i class="fa fa-edit"></i>
                             </button>
                             <button class="btn btn-danger btn-sm" onclick="deleteKode(${item.id})">
-                                <i class="fa fa-trash"></i>
+                                <i class="fa fa-trash-alt"></i>
                             </button>
                         </td>
                     </tr>

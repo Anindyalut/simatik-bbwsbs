@@ -98,7 +98,7 @@ function loadAdmins() {
                         <td>${admin.role}</td>
                         <td>
                             <button class="btn btn-danger btn-sm" onclick="deleteAdmin(${admin.id})">
-                                <i class="fa-regular fa-trash-can"></i>
+                                <i class="fas fa-trash-alt"></i>
                             </button>
                         </td>
                     </tr>

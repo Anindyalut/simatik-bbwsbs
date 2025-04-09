@@ -131,9 +131,8 @@
                 <div class="d-flex justify-content-between align-items-center">
                     <h4>Detail Barang</h4>
                     <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#modalEditBarang">
-                    Edit Barang
-                </button>
-
+                        <i class="fa fa-edit"></i> Edit Barang
+                    </button>
                 </div>
                 <hr>
 
