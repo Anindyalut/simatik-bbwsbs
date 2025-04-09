@@ -4,6 +4,8 @@ namespace App\Controllers;
 
 use App\Models\MasterDataModel;
 use App\Models\DokumentasiModel;
+use App\Models\KodeBarangModel;
+use App\Models\KategoriModel;
 use CodeIgniter\Controller;
 
 class MasterData extends Controller
@@ -75,184 +77,75 @@ class MasterData extends Controller
 
     public function tambahBarangApbn()
     {
-        $validation = \Config\Services::validation();
-        $validation->setRules([
-            'kode_nama_id' => 'required',
-            'NUP' => 'required',
-            'merk' => 'required',
-            'kondisi' => 'required',
-            'detail' => 'required',
-            'tanggal_perolehan' => 'required|valid_date',
-            'nilai_perolehan' => 'required|numeric',
-        ]);
-    
-        if (!$validation->withRequest($this->request)->run()) {
-            log_message('error', 'Validasi gagal: ' . print_r($validation->getErrors(), true)); // 🔥 Log error validasi
-            return $this->response->setJSON([
-                'status' => 'error',
-                'message' => $validation->getErrors()
-            ]);
-        }
-    
-        // Cek apakah kode_nama_id valid
-        $kodeNama = $this->masterDataModel->getKodeNamaById($this->request->getPost('kode_nama_id'));
-        if (!$kodeNama) {
-            log_message('error', 'Kode Nama ID tidak ditemukan: ' . $this->request->getPost('kode_nama_id')); // 🔥 Log error kode_nama_id
-            return $this->response->setJSON([
-                'status' => 'error',
-                'message' => 'Kode barang tidak ditemukan.'
-            ]);
-        }
-
-        // Data yang akan disimpan ke tabel barang
-        $data = [
-            'kode_nama_id' => $this->request->getPost('kode_nama_id'),
-            'kategori_id' => 1, // APBN
-            'NUP' => $this->request->getPost('NUP'),
-            'merk' => $this->request->getPost('merk'),
-            'kondisi' => $this->request->getPost('kondisi'),
-            'detail' => $this->request->getPost('detail'),
-            'tanggal_perolehan' => $this->request->getPost('tanggal_perolehan'),
-            'nilai_perolehan' => $this->request->getPost('nilai_perolehan'),
-        ];
-
-        log_message('info', 'Data Barang: ' . print_r($data, true));
-
-        // Insert ke tabel barang
-        $inserted = $this->masterDataModel->insert($data);
-        if (!$inserted) {
-            log_message('error', 'Insert barang gagal. Error model: ' . print_r($this->masterDataModel->errors(), true));
-            return $this->response->setJSON([
-                'status' => 'error',
-                'message' => 'Gagal menyimpan data barang.',
-                'errors' => $this->masterDataModel->errors()
-            ]);
-        }
-        $barang_id = $this->masterDataModel->getInsertID(); 
-    
-        log_message('info', 'Barang berhasil diinsert dengan ID: ' . $barang_id);
-
-        // Tambahkan Dokumentasi
-        return $this->tambahDokumentasiApbn($barang_id);
-    }
-    
-    public function tambahDokumentasiApbn($barang_id)
-    {
+        $masterDataModel = new MasterDataModel();
         $dokumentasiModel = new DokumentasiModel();
-        $files = $this->request->getFiles();
-    
-        if (!isset($files['dokumentasi']) || empty($files['dokumentasi'])) {
+
+        // Ambil data dari form
+        $kodeNamaId = $this->request->getPost('kode_barang'); 
+        $merk = $this->request->getPost('merk');
+        $nup = $this->request->getPost('nup');
+        $tanggalPerolehan = $this->request->getPost('tanggal_perolehan');
+        $nilaiPerolehan = $this->request->getPost('nilai_perolehan');
+        $detail = $this->request->getPost('detail');
+        $kondisi = $this->request->getPost('kondisi');
+
+        // Kategori ID APBN (misal: 1)
+        $kategoriId = 1;
+
+        // Validasi minimal
+        if (!$kodeNamaId || !$merk || !$nup) {
             return $this->response->setJSON([
-                'status' => 'success',
-                'message' => 'Barang berhasil disimpan tanpa dokumentasi.'
+                'status' => 'error',
+                'message' => 'Data tidak lengkap. Pastikan Kode Barang, Merk, dan NUP terisi.'
             ]);
         }
-    
-        // Pastikan folder upload tersedia
-        $uploadPath = FCPATH . 'uploads/dokumentasi/';
-        if (!is_dir($uploadPath)) {
-            mkdir($uploadPath, 0777, true);
+
+        // Cek apakah kodeNamaId valid (ada di tabel)
+        $db = \Config\Database::connect();
+        $cekKode = $db->table('kode_nama')->getWhere(['id' => $kodeNamaId])->getRow();
+
+        if (!$cekKode) {
+            return $this->response->setJSON([
+                'status' => 'error',
+                'message' => 'Kode Barang tidak ditemukan di tabel kode_nama.'
+            ]);
         }
-    
-        $errorFiles = [];
-        $uploadedFiles = is_array($files['dokumentasi']) ? $files['dokumentasi'] : [$files['dokumentasi']];
-    
-        foreach ($uploadedFiles as $file) {
-            if ($file->isValid() && !$file->hasMoved()) {
-                $newName = $file->getRandomName();
-                try {
-                    // Simpan file ke folder public/uploads/dokumentasi/
-                    $file->move($uploadPath, $newName);
-    
-                    // Simpan path file ke database
+
+        // Simpan ke tabel barang
+        $barangId = $masterDataModel->insert([
+            'kode_nama_id' => $kodeNamaId,
+            'merk' => $merk,
+            'NUP' => $nup,
+            'tanggal_perolehan' => $tanggalPerolehan,
+            'nilai_perolehan' => $nilaiPerolehan,
+            'detail' => $detail,
+            'kategori_id' => $kategoriId,
+            'kondisi' => $kondisi,
+        ]);
+
+        // Simpan dokumentasi jika ada
+        $files = $this->request->getFileMultiple('dokumentasi');
+
+        if ($files && count($files)) {
+            foreach ($files as $file) {
+                if ($file->isValid() && !$file->hasMoved()) {
+                    $newName = $file->getRandomName();
+                    $file->move('uploads/dokumentasi/', $newName);
+
                     $dokumentasiModel->save([
-                        'barang_id' => $barang_id,
-                        'file_path' => 'uploads/dokumentasi/' . $newName, // Path relatif untuk akses di browser
+                        'barang_id' => $barangId,
+                        'file_path' => 'uploads/dokumentasi/' . $newName,
                     ]);
-                } catch (\Exception $e) {
-                    $errorFiles[] = $file->getClientName();
                 }
             }
         }
-    
-        if (!empty($errorFiles)) {
-            return $this->response->setJSON([
-                'status' => 'error',
-                'message' => 'Beberapa file gagal diunggah: ' . implode(', ', $errorFiles)
-            ]);
-        }
-    
+
         return $this->response->setJSON([
             'status' => 'success',
-            'message' => 'Barang dan dokumentasi berhasil disimpan.'
+            'message' => 'Barang berhasil ditambahkan.'
         ]);
     }
-    
-    public function tambahBarangNonApbn()
-    {
-        $validation = \Config\Services::validation();
-        $validation->setRules([
-            'kode_nama_id' => 'required',
-            'NUP' => 'required',
-            'merk' => 'required',
-            'kondisi' => 'required',
-            'detail' => 'required',
-            'tanggal_perolehan' => 'required|valid_date',
-            'nilai_perolehan' => 'required|numeric',
-        ]);
 
-        if (!$validation->withRequest($this->request)->run()) {
-            return $this->response->setJSON(['status' => 'error', 'message' => $validation->getErrors()]);
-        }
-
-        $kodeNama = $this->masterDataModel->getKodeNamaById($this->request->getPost('kode_nama_id'));
-
-        if (!$kodeNama) {
-            return $this->response->setJSON(['status' => 'error', 'message' => 'Kode barang tidak ditemukan.']);
-        }
-
-        $data = [
-            'kode_nama_id' => $this->request->getPost('kode_nama_id'),
-            'kategori_id' => 2, // Internal KPISDA
-            'NUP' => $this->request->getPost('NUP'),
-            'merk' => $this->request->getPost('merk'),
-            'kondisi' => $this->request->getPost('kondisi'),
-            'detail' => $this->request->getPost('detail'),
-            'tanggal_perolehan' => $this->request->getPost('tanggal_perolehan'),
-            'nilai_perolehan' => $this->request->getPost('nilai_perolehan'),
-        ];
-
-        $barang_id = $this->masterDataModel->insert($data, true);
-        if (!$barang_id) {
-            return $this->response->setJSON(['status' => 'error', 'message' => 'Gagal menyimpan data barang.']);
-        }
-
-        return $this->tambahDokumentasiNonApbn($barang_id);
-    }
-
-    public function tambahDokumentasiNonApbn($barang_id)
-    {
-        $dokumentasiModel = new DokumentasiModel();
-        $files = $this->request->getFiles();
-
-        if (!isset($files['dokumentasi']) || empty($files['dokumentasi'])) {
-            return $this->response->setJSON(['status' => 'success', 'message' => 'Barang berhasil disimpan tanpa dokumentasi.']);
-        }
-
-        foreach ($files['dokumentasi'] as $file) {
-            if ($file->isValid() && !$file->hasMoved()) {
-                $newName = $file->getRandomName();
-                $file->move(WRITEPATH . 'uploads/dokumentasi/', $newName);
-
-                $dokumentasiModel->save([
-                    'barang_id' => $barang_id,
-                    'file_path' => 'uploads/dokumentasi/' . $newName,
-                ]);
-            }
-        }
-
-        return $this->response->setJSON(['status' => 'success', 'message' => 'Barang dan dokumentasi berhasil disimpan.']);
-    }
 
     public function hapusBarangApbn($id)
     {

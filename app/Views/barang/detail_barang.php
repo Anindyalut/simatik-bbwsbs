@@ -47,7 +47,11 @@
             width: auto;
             opacity: 1;
         }
-
+        .foto-carousel {
+            height: 300px; 
+            object-fit: cover;
+            object-position: center;
+        }
     </style>
 </head>
 <body>
@@ -62,7 +66,7 @@
                                 <div class="carousel-inner">
                                     <?php foreach ($dokumentasi as $index => $foto) : ?>
                                         <div class="carousel-item <?= $index === 0 ? 'active' : '' ?>">
-                                            <img src="<?= base_url($foto['file_path']); ?>" class="d-block w-100 img-fluid" alt="Dokumentasi <?= $index + 1 ?>">
+                                            <img src="<?= base_url($foto['file_path']); ?>" class="d-block w-100 img-fluid foto-carousel" alt="Dokumentasi <?= $index + 1 ?>">
                                         </div>
                                     <?php endforeach; ?>
                                 </div>
@@ -75,9 +79,6 @@
                                     <span class="custom-arrow" aria-hidden="true">&gt;</span>
                                     <span class="visually-hidden">Next</span>
                                 </button>
-
-
-
                             </div>
                         <?php else : ?>
                             <img src="<?= base_url('assets/img/default.png'); ?>" class="img-fluid mb-3">
