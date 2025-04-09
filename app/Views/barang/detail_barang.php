@@ -30,7 +30,26 @@
             <div class="col-md-4">
                 <div class="card">
                     <div class="card-body text-center">
-                        <img src="<?= isset($gambarUtama['file_path']) ? base_url($gambarUtama['file_path']) : base_url('assets/img/default.png'); ?>" class="img-fluid mb-2">
+                        <?php if (!empty($dokumentasi)) : ?>
+                            <div id="fotoCarousel" class="carousel slide mb-3" data-bs-ride="carousel">
+                                <div class="carousel-inner">
+                                    <?php foreach ($dokumentasi as $index => $foto) : ?>
+                                        <div class="carousel-item <?= $index === 0 ? 'active' : '' ?>">
+                                            <img src="<?= base_url($foto['file_path']); ?>" class="d-block w-100 img-fluid" alt="Dokumentasi <?= $index + 1 ?>">
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                                <button class="carousel-control-prev" type="button" data-bs-target="#fotoCarousel" data-bs-slide="prev">
+                                    <span class="carousel-control-prev-icon"></span>
+                                </button>
+                                <button class="carousel-control-next" type="button" data-bs-target="#fotoCarousel" data-bs-slide="next">
+                                    <span class="carousel-control-next-icon"></span>
+                                </button>
+                            </div>
+                        <?php else : ?>
+                            <img src="<?= base_url('assets/img/default.png'); ?>" class="img-fluid mb-3">
+                        <?php endif; ?>
+            
                         <hr>
                         <div id="qrcode-container" style="display: flex; justify-content: center; align-items: center; height: 150px;">
                             <div id="qrcode"></div>
