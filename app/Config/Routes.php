@@ -40,6 +40,9 @@ $routes->get('masterdata/getBarang/(:num)', 'MasterData::getBarang/$1');
 $routes->post('masterdata/updateBarang', 'MasterData::updateBarang');
 $routes->post('barang/update/(:num)', 'MasterData::updateBarang/$1');
 
+$routes->get('api/kode-barang/apbn', 'MasterData::getKodeBarangApbn');
+
+
 
 // 🔹 Master Data Kode Barang
 $routes->get('master-kode', 'KodeBarangController::halamanMasterKode');

@@ -21,18 +21,19 @@ class MasterData extends Controller
     public function master_data_apbn()
     {
         $data['assets'] = $this->masterDataModel->getAssetsByCategory(1); // 1 = APBN
-        $data['kode_barang_list'] = $this->masterDataModel->getKodeNamaList();
+        $data['kode_barang_list'] = $this->masterDataModel->getKodeNamaListByKategori(1); // 1 = APBN
 
         return view('barang/master_data_apbn', $data);
     }
 
     public function master_data_non_apbn()
     {
-        $data['assets'] = $this->masterDataModel->getAssetsByCategory(2); // 2 = NON APBN
-        $data['kode_barang_list'] = $this->masterDataModel->getKodeNamaList();
+        $data['assets'] = $this->masterDataModel->getAssetsByCategory(2); // 2 = Non-APBN
+        $data['kode_barang_list'] = $this->masterDataModel->getKodeNamaListByKategori(2); // Hanya yang kategori Non-APBN
 
         return view('barang/master_data_non_apbn', $data);
     }
+
 
     public function index()
     {
@@ -100,14 +101,14 @@ class MasterData extends Controller
             ]);
         }
 
-        // Cek apakah kodeNamaId valid (ada di tabel)
+        // Cek apakah kodeNamaId valid dan milik kategori APBN
         $db = \Config\Database::connect();
         $cekKode = $db->table('kode_nama')->getWhere(['id' => $kodeNamaId])->getRow();
 
-        if (!$cekKode) {
+        if (!$cekKode || $cekKode->kategori_id != $kategoriId) {
             return $this->response->setJSON([
                 'status' => 'error',
-                'message' => 'Kode Barang tidak ditemukan di tabel kode_nama.'
+                'message' => 'Kode Barang tidak valid untuk kategori APBN.'
             ]);
         }
 
@@ -145,6 +146,73 @@ class MasterData extends Controller
             'message' => 'Barang berhasil ditambahkan.'
         ]);
     }
+
+    public function tambahBarangKPISDA()
+    {
+        $masterDataModel = new MasterDataModel();
+        $dokumentasiModel = new DokumentasiModel();
+
+        $kodeNamaId = $this->request->getPost('kode_barang');
+        $merk = $this->request->getPost('merk');
+        $nup = $this->request->getPost('nup');
+        $tanggalPerolehan = $this->request->getPost('tanggal_perolehan');
+        $nilaiPerolehan = $this->request->getPost('nilai_perolehan');
+        $detail = $this->request->getPost('detail');
+        $kondisi = $this->request->getPost('kondisi');
+
+        $kategoriId = 2; // Non-APBN / Internal KPISDA
+
+        if (!$kodeNamaId || !$merk || !$nup) {
+            return $this->response->setJSON([
+                'status' => 'error',
+                'message' => 'Data tidak lengkap. Pastikan Kode Barang, Merk, dan NUP terisi.'
+            ]);
+        }
+
+        $db = \Config\Database::connect();
+        $cekKode = $db->table('kode_nama')->getWhere(['id' => $kodeNamaId])->getRow();
+
+        if (!$cekKode || $cekKode->kategori_id != $kategoriId) {
+            return $this->response->setJSON([
+                'status' => 'error',
+                'message' => 'Kode Barang tidak valid untuk kategori Non-APBN.'
+            ]);
+        }
+
+        $barangId = $masterDataModel->insert([
+            'kode_nama_id' => $kodeNamaId,
+            'merk' => $merk,
+            'NUP' => $nup,
+            'tanggal_perolehan' => $tanggalPerolehan,
+            'nilai_perolehan' => $nilaiPerolehan,
+            'detail' => $detail,
+            'kategori_id' => $kategoriId,
+            'kondisi' => $kondisi,
+        ]);
+
+        $files = $this->request->getFileMultiple('dokumentasi');
+
+        if ($files && count($files)) {
+            foreach ($files as $file) {
+                if ($file->isValid() && !$file->hasMoved()) {
+                    $newName = $file->getRandomName();
+                    $file->move('uploads/dokumentasi/', $newName);
+
+                    $dokumentasiModel->save([
+                        'barang_id' => $barangId,
+                        'file_path' => 'uploads/dokumentasi/' . $newName,
+                    ]);
+                }
+            }
+        }
+
+        return $this->response->setJSON([
+            'status' => 'success',
+            'message' => 'Barang berhasil ditambahkan.'
+        ]);
+    }
+
+
 
 
     public function hapusBarang($id)
@@ -195,6 +263,17 @@ class MasterData extends Controller
         }
 
         return $this->response->setJSON(['status' => 'success', 'message' => 'Data berhasil diperbarui']);
+    }
+
+    public function getKodeBarangApbn()
+    {
+        $db = \Config\Database::connect();
+        $query = $db->table('kode_barang')
+                    ->select('id, kode_barang, nama_barang')
+                    ->where('id_kategori', 1) // 1 adalah kategori APBN
+                    ->get();
+        
+        return $this->response->setJSON($query->getResult());
     }
 
 }

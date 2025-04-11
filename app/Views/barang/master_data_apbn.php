@@ -68,26 +68,29 @@
                     <?= csrf_field() ?>
 
                     <div class="row">
-                    <!-- Kode Barang di kiri -->
-                    <div class="col-md-6">
-                        <label for="kode_barang" class="form-label">Kode Barang</label>
-                        <select name="kode_barang" class="form-control" id="kode_barang" onchange="autoFillNamaBarang()">
-                            <option value="">Pilih Kode Barang</option>
-                            <?php foreach ($kode_barang_list as $kb): ?>
-                                <option value="<?= $kb['id'] ?>" data-nama="<?= $kb['nama_barang'] ?>">
-                                    <?= $kb['kode_barang'] ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
+                        <!-- Kode Barang di kiri -->
+                        <div class="col-md-6">
+                            <label for="kode_barang" class="form-label">Kode Barang</label>
+                            <select name="kode_barang" class="form-control" id="kode_barang">
+                                <option value="">Pilih Kode Barang</option>
+                                <?php foreach ($kode_barang_list as $kb): ?>
+                                    <?php if (isset($kb['kategori_id']) && $kb['kategori_id'] == 1): ?>
+                                        <option value="<?= $kb['id'] ?>" data-nama="<?= esc($kb['nama_barang']) ?>">
+                                            <?= esc($kb['kode_barang']) ?>
+                                        </option>
+                                    <?php endif; ?>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+
+                        <!-- Nama Barang di kanan -->
+                        <div class="col-md-6">
+                            <label for="nama_barang" class="form-label">Nama Barang</label>
+                            <input type="text" id="nama_barang" name="nama_barang" class="form-control" readonly>
+                        </div>
                     </div>
 
-                    <!-- Nama Barang di kanan -->
-                    <div class="col-md-6">
-                        <label for="nama_barang" class="form-label">Nama Barang</label>
-                        <input type="text" id="nama_barang" name="nama_barang" class="form-control" readonly>
-                    </div>
-                </div>
-
+                    <!-- Sisanya tetap -->
                     <div class="row mt-2">
                         <div class="col-md-6">
                             <label for="merk" class="form-label">Merk</label>
@@ -145,9 +148,9 @@
     </div>
 </div>
 
-<!-- jQuery & Script Tambahan -->
+
 <script>
-     function deleteBarang(id) {
+    function deleteBarang(id) {
         if (confirm('Apakah Anda yakin ingin menghapus barang ini?')) {
             fetch("<?= base_url('hapus_barang/') ?>" + id, {
                 method: "POST",
@@ -166,23 +169,26 @@
             .catch(error => console.error("Error deleting data:", error));
         }
     }
+
     $(document).ready(function() {
+        // Inisialisasi CSRF
         $.ajaxSetup({
             headers: {
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
             }
         });
 
+        // Auto-isi nama barang berdasarkan pilihan kode barang
         $('#kode_barang').change(function() {
             var selectedOption = $(this).find(':selected');
-            $('#nama_barang').val(selectedOption.data('nama'));
+            var namaBarang = selectedOption.data('nama') || '';
+            $('#nama_barang').val(namaBarang);
         });
 
+        // Handle submit form tambah barang
         $('#formTambahBarang').submit(function(e) {
             e.preventDefault();
             var formData = new FormData(this);
-
-            // Tidak perlu manual append CSRF lagi di sini
 
             $.ajax({
                 url: "<?= base_url('masterdata/tambahBarangApbn') ?>",
@@ -200,8 +206,9 @@
             });
         });
     });
-
 </script>
+
+
 
 <!-- Bootstrap Bundle JS -->
 <script src="<?= base_url('assets/js/bootstrap.bundle.min.js') ?>"></script>

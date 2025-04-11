@@ -76,4 +76,13 @@ class MasterDataModel extends Model
     {
         return $this->update($id, $data);
     }
+
+    public function getKodeNamaListByKategori($kategoriId)
+    {
+        return $this->db->table('kode_nama')
+            ->where('kategori_id', $kategoriId)
+            ->get()
+            ->getResultArray();
+    }
+
 }
