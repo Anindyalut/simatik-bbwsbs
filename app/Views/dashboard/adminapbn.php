@@ -127,45 +127,44 @@
         <!-- Dashboard Content -->
         <div id="dashboard" class="content active mt-5">
             <div class="container mt-4">
-                <!-- Semua Aset APBN -->
-                <div class="card shadow-sm p-3 mb-3">
-                    <h5 class="fw-bold primary-text">1.245</h5>
-                    <div class="primary-bg text-white p-3 rounded d-flex justify-content-between align-items-center">
-                        <span class="fw-bold">Semua Aset TIK <p><h5>APBN</h5></p></span>
-                        <span class="fw-bold"><h5>100%</h5></span>
-                    </div>
+            <!-- Statistik Total Aset APBN -->
+            <div class="card shadow-sm p-3 mb-3">
+                <h5 class="fw-bold primary-text"><?= $total_apbn ?></h5>
+                <div class="primary-bg text-white p-3 rounded d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">Semua Aset TIK <p><h5>APBN</h5></p></span>
+                    <span class="fw-bold"><h5>100%</h5></span>
                 </div>
-                
+            </div>
                 <div class="row">
                     <!-- Aset Baik -->
                     <div class="col-md-4">
                         <div class="card shadow-sm p-3">
-                            <h5 class="fw-bold primary-text">1.100</h5>
+                            <h5 class="fw-bold primary-text"><?= $apbn_baik ?></h5>
                             <div class="primary-bg text-white p-2 rounded d-flex justify-content-between align-items-center">
                                 <span>Aset TIK APBN<p><h6 class="fw-bold">Baik</h6></p></span>
-                                <span class="fw-bold"><h5>70%</h5></span>
+                                <span class="fw-bold"><h5><?= $persen_baik ?>%</h5></span>
                             </div>
                         </div>
                     </div>
-                    
+
                     <!-- Aset Rusak Ringan -->
                     <div class="col-md-4">
                         <div class="card shadow-sm p-3">
-                            <h5 class="fw-bold primary-text">100</h5>
+                            <h5 class="fw-bold primary-text"><?= $apbn_ringan ?></h5>
                             <div class="primary-bg text-white p-2 rounded d-flex justify-content-between align-items-center">
                                 <span>Aset TIK APBN<p><h6 class="fw-bold">Rusak Ringan</h6></p></span>
-                                <span class="fw-bold"><h5>20%</h5></span>
+                                <span class="fw-bold"><h5><?= $persen_ringan ?>%</h5></span>
                             </div>
                         </div>
                     </div>
-                    
+
                     <!-- Aset Rusak Berat -->
                     <div class="col-md-4">
                         <div class="card shadow-sm p-3">
-                            <h5 class="fw-bold primary-text">45</h5>
+                            <h5 class="fw-bold primary-text"><?= $apbn_berat ?></h5>
                             <div class="primary-bg text-white p-2 rounded d-flex justify-content-between align-items-center">
                                 <span>Aset TIK APBN<p><h6 class="fw-bold">Rusak Berat</h6></p></span>
-                                <span class="fw-bold"><h5>10%</h5></span>
+                                <span class="fw-bold"><h5><?= $persen_berat ?>%</h5></span>
                             </div>
                         </div>
                     </div>
