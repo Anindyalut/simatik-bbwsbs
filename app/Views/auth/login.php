@@ -68,10 +68,8 @@
     <!-- Form login -->
     <div class="login-form">
         <div class="logo">
-            <img src="<?= base_url('assets/images/logo.png'); ?>" alt="Logo">
+            <img src="<?= base_url('assets/images/logo.png'); ?>" alt="Logo" style="width: 400px;">
         </div>
-        <h3 class="text-center">E-MASTIK</h3>
-        <p class="text-center text-muted">Elektronik Manajemen Aset TIK</p>
 
         <?php if (session()->getFlashdata('error')): ?>
             <div class="alert alert-danger"><?= session()->getFlashdata('error'); ?></div>
