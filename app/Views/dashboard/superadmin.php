@@ -145,7 +145,7 @@
 
 
         <!-- Dashboard Content -->
-        <div id="dashboard" class="content active mt-5">
+        <div id="dashboard" class="content active mt-3">
             <div class="row">
 
                 <!-- Semua Aset -->

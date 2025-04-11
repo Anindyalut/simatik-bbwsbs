@@ -125,13 +125,13 @@
         </nav>
 
         <!-- Dashboard Content -->
-        <div id="dashboard" class="content active mt-5">
+        <div id="dashboard" class="content active mt-3">
             <div class="container mt-4">
             <!-- Statistik Total Aset APBN -->
             <div class="card shadow-sm p-3 mb-3">
                 <h5 class="fw-bold primary-text"><?= $total_apbn ?></h5>
-                <div class="primary-bg text-white p-3 rounded d-flex justify-content-between align-items-center">
-                    <span class="fw-bold">Semua Aset TIK <p><h5>APBN</h5></p></span>
+                <div class="primary-bg text-white p-2 rounded d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">Semua Aset TIK <p><h6>APBN</h6></p></span>
                     <span class="fw-bold"><h5>100%</h5></span>
                 </div>
             </div>
@@ -170,7 +170,7 @@
                     </div>
 
                     <!-- Chart Pie -->
-                    <div class="d-flex justify-content-center mt-4">
+                    <div class="d-flex justify-content-center mt-3">
                         <div class="card shadow-sm p-4" style="width: 100%; max-width: 500px;">
                             <h6 class="primary-text fw-bold mb-3 text-center">Diagram Kondisi Aset TIK APBN</h6>
                             <canvas id="pieChart" style="max-height: 300px;"></canvas>
