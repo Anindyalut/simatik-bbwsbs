@@ -27,14 +27,14 @@
             transition: all 0.3s;
         }
         .topbar {
-            background-color:rgb(243, 244, 249); /* Warna yang sama dengan sidebar */
+            background-color:rgb(243, 244, 249); 
             color: white;
             padding: 15px 20px;
             width: 100%;
             display: flex;
             align-items: center;
-            height: 60px; /* Tinggi navbar */
-            margin-left: -15px; /* Biar lebih rata */
+            height: 60px; 
+            margin-left: -15px; 
         }
 
         .nav-link {
@@ -53,7 +53,7 @@
             font-weight: bold;
             text-transform: uppercase;
             color: #6c757d;
-            margin: 10px 0 5px 10px; /* Lebih rapat ke atas */
+            margin: 10px 0 5px 10px; 
         }
         .submenu {
             list-style: none;
@@ -75,7 +75,7 @@
             z-index: 10;
         }
         #pieChart {
-            max-width: 500px;
+            max-width: 600px;
             max-height: 400px;
             width: 100%;
             height: 100%;
@@ -128,13 +128,13 @@
         </ul>
 
         <!-- Tombol Logout di Bawah -->
-        <div class="mt-auto">
-            <button class="btn btn-danger w-100" id="logoutBtn">
-                <a href="<?= base_url('logout') ?>" class="btn btn-danger">
-                    <i class="bi bi-box-arrow-right"></i> Logout
-                </a>
-            </button>
-        </div>
+            <div class="mt-auto">
+                <button class="btn btn-danger w-100" id="logoutBtn">
+                    <a href="<?= base_url('logout') ?>" class="btn btn-danger">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </a>
+                </button>
+            </div>
     </div>
 
     <!-- Main Content -->
@@ -196,7 +196,7 @@
 
                 <!-- Tempat Pie Chart -->
                 <div id="chartContainer" class="text-center my-3">
-                    <canvas id="pieChart" width="400" height="400" style="display:none;"></canvas>
+                    <canvas id="pieChart" width="200" height="200" style="display:none;"></canvas>
                 </div>
             </div>
         </div>
@@ -272,6 +272,8 @@
     });
 
 </script>
+
+<!-- Chart.js CDN -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     const chartData = {

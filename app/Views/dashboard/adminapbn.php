@@ -169,8 +169,16 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Chart Pie -->
+                    <div class="d-flex justify-content-center mt-4">
+                        <div class="card shadow-sm p-4" style="width: 100%; max-width: 500px;">
+                            <h6 class="primary-text fw-bold mb-3 text-center">Diagram Kondisi Aset TIK APBN</h6>
+                            <canvas id="pieChart" style="max-height: 300px;"></canvas>
+                        </div>
+                    </div>
                 </div>
-            </div>
+            </div> 
         </div>
 
         <!-- Master User Content -->
@@ -211,6 +219,33 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 });
+</script>
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('pieChart').getContext('2d');
+    const pieChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: ['Baik', 'Rusak Ringan', 'Rusak Berat'],
+            datasets: [{
+                data: [<?= $apbn_baik ?>, <?= $apbn_ringan ?>, <?= $apbn_berat ?>],
+                backgroundColor: ['#4CAF50', '#FFC107', '#F44336']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                },
+                title: {
+                    display: false
+                }
+            }
+        }
+    });
 </script>
 
 </body>
