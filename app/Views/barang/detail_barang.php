@@ -245,12 +245,16 @@
                         </div>
 
                         <div class="row mt-2">
-                            <div class="col-md-6">
-                                <label class="form-label">Kategori</label>
-                                <select class="form-control" name="kategori_id">
-                                    <option value="1" <?= $asset['kategori_id'] == 1 ? 'selected' : ''; ?>>APBN</option>
-                                </select>
-                            </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Kategori</label>
+                            <select class="form-control" name="kategori_id" readonly disabled>
+                                <option value="1" <?= $asset['kategori_id'] == 1 ? 'selected' : ''; ?>>APBN</option>
+                                <option value="2" <?= $asset['kategori_id'] == 2 ? 'selected' : ''; ?>>Internal KPISDA</option>
+                            </select>
+                            <!-- Tetap kirimkan kategori_id melalui hidden input -->
+                            <input type="hidden" name="kategori_id" value="<?= $asset['kategori_id'] ?>">
+                        </div>
+
                             <div class="col-md-6">
                                 <label class="form-label">Kondisi</label>
                                 <select class="form-control" name="kondisi">
