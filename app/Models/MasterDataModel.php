@@ -85,4 +85,19 @@ class MasterDataModel extends Model
             ->getResultArray();
     }
 
+    public function getJumlahKondisi($kategori, $kondisi)
+    {
+        return $this->join('kategori', 'kategori.id = barang.kategori_id')
+                    ->where('kategori.nama', $kategori)
+                    ->where('barang.kondisi', $kondisi)
+                    ->countAllResults();
+    }
+    public function hitungKondisiByKategori($kategori, $kondisi)
+    {
+        return $this->join('kategori', 'kategori.id = barang.kategori_id')
+                    ->where('kategori.nama', $kategori)
+                    ->where('barang.kondisi', $kondisi)
+                    ->countAllResults();
+    }
+
 }

@@ -69,6 +69,17 @@
         }
         .content.active {
             display: block;
+        }  
+        .chart-header {
+            position: relative;
+            z-index: 10;
+        }
+        #pieChart {
+            max-width: 500px;
+            max-height: 400px;
+            width: 100%;
+            height: 100%;
+            margin: 0 auto;
         }
     </style>
 </head>
@@ -172,7 +183,21 @@
                         </div>
                     </div>
                 </div>
+                <!-- Chart Container -->
+                <div class="row mt-4">
+                    <div class="col-md-6 offset-md-3">
+                        <canvas id="pieChart" style="display: none;"></canvas>
+                    </div>
+                </div>
+                <div class="chart-header text-center my-3">
+                    <button onclick="tampilkanChart('apbn')" class="btn btn-primary">Tampilkan Pie Chart APBN</button>
+                    <button onclick="tampilkanChart('kpisda')" class="btn btn-secondary">Tampilkan Pie Chart KPISDA</button>
+                </div>
 
+                <!-- Tempat Pie Chart -->
+                <div id="chartContainer" class="text-center my-3">
+                    <canvas id="pieChart" width="400" height="400" style="display:none;"></canvas>
+                </div>
             </div>
         </div>
 
@@ -246,6 +271,57 @@
         });
     });
 
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const chartData = {
+        apbn: {
+            labels: ['Baik', 'Rusak Ringan', 'Rusak Berat'],
+            data: [<?= $apbn_baik ?? 0 ?>, <?= $apbn_ringan ?? 0 ?>, <?= $apbn_berat ?? 0 ?>],
+            colors: ['#4CAF50', '#FFC107', '#F44336']
+        },
+        kpisda: {
+            labels: ['Baik', 'Rusak Ringan', 'Rusak Berat'],
+            data: [<?= $kpisda_baik ?? 0 ?>, <?= $kpisda_ringan ?? 0 ?>, <?= $kpisda_berat ?? 0 ?>],
+            colors: ['#4CAF50', '#FFC107', '#F44336']
+        }
+    };
+
+    let pieChart;
+
+    function tampilkanChart(kategori) {
+        const canvas = document.getElementById('pieChart');
+        canvas.style.display = 'block'; // Tampilkan chart
+
+        const ctx = canvas.getContext('2d');
+
+        if (pieChart) {
+            pieChart.destroy(); // Hapus chart lama
+        }
+
+        pieChart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: chartData[kategori].labels,
+                datasets: [{
+                    data: chartData[kategori].data,
+                    backgroundColor: chartData[kategori].colors
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    },
+                    title: {
+                        display: true,
+                        text: 'Kondisi Aset TIK ' + (kategori === 'apbn' ? 'APBN' : 'Internal KPISDA')
+                    }
+                }
+            }
+        });
+    }
 </script>
 
 </body>
