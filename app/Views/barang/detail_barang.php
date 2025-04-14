@@ -169,11 +169,6 @@
                     </div>
                 </div>
 
-                <div class="mt-3">
-                    <div class="header">Detail</div>
-                    <div class="info-box"><?= esc($asset['detail']); ?></div>
-                </div>
-
                 <div class="row mt-2">
                     <div class="col-md-6">
                         <div class="header">Kategori</div>
@@ -187,6 +182,11 @@
                             </span>
                         </div>
                     </div>
+                </div>
+
+                <div class="mt-3">
+                    <div class="header">Detail</div>
+                    <div class="info-box"><?= esc($asset['detail']); ?></div>
                 </div>
             </div>
         </div>
@@ -239,11 +239,6 @@
                             </div>
                         </div>
 
-                        <div class="mt-3">
-                            <label class="form-label">Detail</label>
-                            <textarea class="form-control" name="detail"><?= esc($asset['detail']); ?></textarea>
-                        </div>
-
                         <div class="row mt-2">
                         <div class="col-md-6">
                             <label class="form-label">Kategori</label>
@@ -264,6 +259,12 @@
                                 </select>
                             </div>
                         </div>
+
+                        <div class="mt-3">
+                            <label class="form-label">Detail</label>
+                            <textarea class="form-control" name="detail"><?= esc($asset['detail']); ?></textarea>
+                        </div>
+
                         <div class="mt-3">
                             <label class="form-label">Upload Dokumentasi (bisa lebih dari 1)</label>
                             <input type="file" name="dokumentasi[]" class="form-control" multiple>
