@@ -124,10 +124,18 @@ document.getElementById("addUserForm").addEventListener("submit", function (e) {
         if (result.status === 'success') {
             loadAdmins();
             document.getElementById("addUserForm").reset();
-            let modal = bootstrap.Modal.getInstance(document.getElementById('addUserModal'));
+
+            let modalElement = document.getElementById('addUserModal');
+            let modal = bootstrap.Modal.getOrCreateInstance(modalElement);
             modal.hide();
+
+            // Tambahan: pastikan backdrop hilang
+            document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+            document.body.classList.remove('modal-open');
+            document.body.style = '';
         }
     })
+
     .catch(error => console.error("Error adding admin:", error));
 });
 
