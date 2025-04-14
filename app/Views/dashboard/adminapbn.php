@@ -69,6 +69,8 @@
         .content.active {
             display: block;
         }
+
+        
     </style>
 </head>
 <body>
@@ -139,8 +141,8 @@
                     <!-- Aset Baik -->
                     <div class="col-md-4">
                         <div class="card shadow-sm p-3">
-                            <h5 class="fw-bold primary-text"><?= $apbn_baik ?></h5>
-                            <div class="primary-bg text-white p-2 rounded d-flex justify-content-between align-items-center">
+                            <h5 class="fw-bold text-success"><?= $apbn_baik ?></h5>
+                            <div class="bg-success text-white p-2 rounded d-flex justify-content-between align-items-center">
                                 <span>Aset TIK APBN<p><h6 class="fw-bold">Baik</h6></p></span>
                                 <span class="fw-bold"><h5><?= $persen_baik ?>%</h5></span>
                             </div>
@@ -150,8 +152,8 @@
                     <!-- Aset Rusak Ringan -->
                     <div class="col-md-4">
                         <div class="card shadow-sm p-3">
-                            <h5 class="fw-bold primary-text"><?= $apbn_ringan ?></h5>
-                            <div class="primary-bg text-white p-2 rounded d-flex justify-content-between align-items-center">
+                            <h5 class="fw-bold text-warning"><?= $apbn_ringan ?></h5>
+                            <div class="bg-warning text-dark p-2 rounded d-flex justify-content-between align-items-center">
                                 <span>Aset TIK APBN<p><h6 class="fw-bold">Rusak Ringan</h6></p></span>
                                 <span class="fw-bold"><h5><?= $persen_ringan ?>%</h5></span>
                             </div>
@@ -161,13 +163,14 @@
                     <!-- Aset Rusak Berat -->
                     <div class="col-md-4">
                         <div class="card shadow-sm p-3">
-                            <h5 class="fw-bold primary-text"><?= $apbn_berat ?></h5>
-                            <div class="primary-bg text-white p-2 rounded d-flex justify-content-between align-items-center">
+                            <h5 class="fw-bold text-danger"><?= $apbn_berat ?></h5>
+                            <div class="bg-danger text-white p-2 rounded d-flex justify-content-between align-items-center">
                                 <span>Aset TIK APBN<p><h6 class="fw-bold">Rusak Berat</h6></p></span>
                                 <span class="fw-bold"><h5><?= $persen_berat ?>%</h5></span>
                             </div>
                         </div>
                     </div>
+
 
                     <!-- Chart Pie -->
                     <div class="d-flex justify-content-center mt-3">
