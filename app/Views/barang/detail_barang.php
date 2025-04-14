@@ -9,6 +9,10 @@
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
+    <!-- Dropzone CSS dan JS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/dropzone.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/min/dropzone.min.js"></script>
+
     <style>
         .header {
             background-color: #1A237E; 
@@ -84,13 +88,14 @@
                                 <button class="carousel-control-next" type="button" data-bs-target="#fotoCarousel" data-bs-slide="next">
                                     <i class="fas fa-chevron-right"></i>
                                 </button>
-
                             </div>
                         <?php else : ?>
+                            <!-- Menampilkan gambar default jika tidak ada dokumentasi -->
                             <img src="<?= base_url('assets/img/default.png'); ?>" class="img-fluid mb-3">
                         <?php endif; ?>
-            
+                        
                         <hr>
+                        <!-- QR Code -->
                         <div id="qrcode-container" style="display: flex; justify-content: center; align-items: center; height: 150px;">
                             <div id="qrcode"></div>
                         </div>
@@ -121,7 +126,6 @@
                                 a.click();
                             }
                         </script>
-
                     </div>
                 </div>
             </div>
@@ -266,9 +270,10 @@
                         </div>
 
                         <div class="mt-3">
-                            <label class="form-label">Upload Dokumentasi (bisa lebih dari 1)</label>
-                            <input type="file" name="dokumentasi[]" class="form-control" multiple>
+                            <label class="form-label">Upload Dokumentasi <small>(maks 2 foto, max 500KB/foto)</small></label>
+                            <div id="dropzoneEditDokumentasi" class="dropzone border border-secondary rounded" style="min-height: 150px;"></div>
                         </div>
+
                         <div class="modal-footer mt-3">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
                             <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
@@ -282,16 +287,64 @@
 <script src="<?= base_url('assets/js/bootstrap.bundle.min.js'); ?>"></script>
 <!-- Update Master Data -->
 <script>
+Dropzone.autoDiscover = false;
+
+const dropzoneEdit = new Dropzone("#dropzoneEditDokumentasi", {
+    url: "<?= base_url('barang/update/' . $asset['id']); ?>",
+    maxFiles: 2,
+    maxFilesize: 0.5,
+    acceptedFiles: "image/jpeg,image/png,image/webp,image/jpg",
+    paramName: "dokumentasi[]",
+    uploadMultiple: true,
+    autoProcessQueue: false,
+    parallelUploads: 2,
+    addRemoveLinks: true,
+    dictDefaultMessage: "Seret & jatuhkan atau klik di sini (maks 2 file, 500KB/foto)"
+});
+dropzoneEdit.on("addedfile", function(file) {
+        if (file.url) {
+            const badge = Dropzone.createElement('<span class="badge bg-secondary position-absolute top-0 end-0 m-1">Lama</span>');
+            file.previewElement.appendChild(badge);
+        }
+    });
+// === Preload dokumentasi lama ===
+<?php if (!empty($dokumentasi_lama)): ?>
+const existingFiles = <?= json_encode($dokumentasi_lama); ?>;
+
+existingFiles.forEach(file => {
+    let mockFile = {
+        name: file.name,
+        size: file.size,
+        accepted: true, // <--- penting ini
+        url: file.url   // simpan url supaya bisa dideteksi nanti pas submit & remove
+    };
+
+    dropzoneEdit.emit("addedfile", mockFile);
+    dropzoneEdit.emit("thumbnail", mockFile, file.url);
+    dropzoneEdit.emit("complete", mockFile);
+    dropzoneEdit.files.push(mockFile);
+});
+<?php endif; ?>
+
+// Submit form via AJAX
 $('#formUpdateBarang').submit(function(e) {
     e.preventDefault();
 
-    const id = <?= $asset['id']; ?>;
-    const url = "<?= base_url('barang/update/'); ?>" + id;
+    if (dropzoneEdit.files.length > 2) {
+        alert("Maksimal hanya boleh unggah 2 foto.");
+        return;
+    }
 
     const formData = new FormData(this);
 
+    dropzoneEdit.getAcceptedFiles().forEach((file) => {
+        if (!file.url) { // hanya kirim file baru
+            formData.append('dokumentasi[]', file, file.name);
+        }
+    });
+
     $.ajax({
-        url: url,
+        url: "<?= base_url('barang/update/' . $asset['id']) ?>",
         method: 'POST',
         data: formData,
         processData: false,
@@ -303,7 +356,7 @@ $('#formUpdateBarang').submit(function(e) {
                 $('#modalEditBarang').modal('hide');
                 location.reload();
             } else {
-                alert('Gagal memperbarui data.');
+                alert(response.message || 'Gagal memperbarui data.');
             }
         },
         error: function(xhr) {
@@ -312,6 +365,19 @@ $('#formUpdateBarang').submit(function(e) {
         }
     });
 });
+dropzoneEdit.on("removedfile", function(file) {
+    if (file.url) {
+        fetch("<?= base_url('barang/hapus_dokumentasi') ?>", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-TOKEN": "<?= csrf_hash() ?>"
+            },
+            body: JSON.stringify({ filename: file.name })
+        });
+    }
+});
+
 </script>
 
 </body>

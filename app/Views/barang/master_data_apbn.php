@@ -12,6 +12,13 @@
     
     <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Dropzone CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/min/dropzone.min.css">
+
+    <!-- Dropzone JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/min/dropzone.min.js"></script>
+
 </head>
 <body>
 
@@ -135,13 +142,14 @@
 
                     <div class="mt-3">
                         <label for="dokumentasi" class="form-label">Dokumentasi</label>
-                        <input type="file" id="dokumentasi" name="dokumentasi[]" multiple class="form-control">
+                        <div id="dropzoneDokumentasi" class="dropzone"></div>
                     </div>
 
                     <div class="modal-footer mt-3">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-primary">Simpan</button>
+                        <button type="button" class="btn btn-primary" id="btnSimpan">Simpan</button>
                     </div>
+
                 </form>
             </div>
         </div>
@@ -184,33 +192,86 @@
             var namaBarang = selectedOption.data('nama') || '';
             $('#nama_barang').val(namaBarang);
         });
-
-        // Handle submit form tambah barang
-        $('#formTambahBarang').submit(function(e) {
-            e.preventDefault();
-            var formData = new FormData(this);
-
-            $.ajax({
-                url: "<?= base_url('masterdata/tambahBarangApbn') ?>",
-                type: "POST",
-                data: formData,
-                contentType: false,
-                processData: false,
-                success: function(response) {
-                    alert("Barang berhasil ditambahkan!");
-                    location.reload();
-                },
-                error: function(xhr, status, error) {
-                    alert("Terjadi kesalahan: " + xhr.responseText);
-                }
-            });
-        });
     });
 </script>
 
-
-
+<!-- Bootstrap Bundle JS -->
 <!-- Bootstrap Bundle JS -->
 <script src="<?= base_url('assets/js/bootstrap.bundle.min.js') ?>"></script>
+<script>
+Dropzone.autoDiscover = false;
+
+const dokumentasiDropzone = new Dropzone("#dropzoneDokumentasi", {
+    url: "/masterdata/tambahBarangApbn",
+    maxFiles: 2,
+    maxFilesize: 0.5, // MB
+    acceptedFiles: "image/jpeg,image/png,image/webp",
+    paramName: "dokumentasi[]",
+    uploadMultiple: true,
+    parallelUploads: 2,
+    autoProcessQueue: false,
+    addRemoveLinks: true,
+    dictDefaultMessage: "Seret dan jatuhkan file di sini atau klik untuk memilih (max 2 foto, max 500KB)",
+});
+
+// Cegah upload lebih dari jumlah maksimal
+dokumentasiDropzone.on("maxfilesexceeded", function (file) {
+    this.removeFile(file);
+    alert("Maksimal hanya bisa unggah 2 foto.");
+});
+
+// Coba ulang file yang ditolak saat ada penghapusan file
+dokumentasiDropzone.on("removedfile", function () {
+    const files = [...dokumentasiDropzone.files]; // Salin array biar aman
+
+    if (files.length <= dokumentasiDropzone.options.maxFiles) {
+        files.forEach(file => {
+            if (file.status === "error") {
+                dokumentasiDropzone.removeFile(file);
+                dokumentasiDropzone.addFile(file);
+            }
+        });
+    }
+});
+
+document.getElementById("btnSimpan").addEventListener("click", function (e) {
+    e.preventDefault();
+
+    const form = document.getElementById("formTambahBarang");
+    const formData = new FormData(form);
+
+    const acceptedFiles = dokumentasiDropzone.getAcceptedFiles();
+    if (acceptedFiles.length > 2) {
+        alert("Maksimal hanya bisa unggah 2 foto.");
+        return;
+    }
+
+    acceptedFiles.forEach((file) => {
+        formData.append("dokumentasi[]", file, file.name);
+    });
+
+    fetch("/masterdata/tambahBarangApbn", {
+        method: "POST",
+        body: formData,
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === "success") {
+            alert("Barang berhasil ditambahkan!");
+            document.getElementById("modalTambahBarang").classList.remove("show");
+            document.body.classList.remove("modal-open");
+            location.reload();
+        } else {
+            alert(data.message);
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Terjadi kesalahan.");
+    });
+});
+</script>
+
+
 </body>
 </html>

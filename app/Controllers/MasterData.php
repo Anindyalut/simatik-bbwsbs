@@ -212,9 +212,6 @@ class MasterData extends Controller
         ]);
     }
 
-
-
-
     public function hapusBarang($id)
     {
         $this->masterDataModel->delete($id);
@@ -228,7 +225,17 @@ class MasterData extends Controller
         return $this->response->setJSON($barang);
     }
 
-    // API untuk update data barang 
+    public function getKodeBarangApbn()
+    {
+        $db = \Config\Database::connect();
+        $query = $db->table('kode_barang')
+                    ->select('id, kode_barang, nama_barang')
+                    ->where('id_kategori', 1) // 1 adalah kategori APBN
+                    ->get();
+        
+        return $this->response->setJSON($query->getResult());
+    }
+
     public function updateBarang($id)
     {
         $data = [
@@ -245,9 +252,8 @@ class MasterData extends Controller
 
         $this->masterDataModel->update($id, $data);
 
-        // Upload banyak dokumentasi
+        // Upload dokumentasi baru (jika ada)
         $files = $this->request->getFileMultiple('dokumentasi');
-
         if ($files && count($files)) {
             foreach ($files as $file) {
                 if ($file->isValid() && !$file->hasMoved()) {
@@ -256,6 +262,7 @@ class MasterData extends Controller
 
                     $this->dokumentasiModel->save([
                         'barang_id' => $id,
+                        'nama_file' => $newName, // tambahkan ini agar bisa dibaca nanti
                         'file_path' => 'uploads/dokumentasi/' . $newName,
                     ]);
                 }
@@ -264,16 +271,31 @@ class MasterData extends Controller
 
         return $this->response->setJSON(['status' => 'success', 'message' => 'Data berhasil diperbarui']);
     }
-
-    public function getKodeBarangApbn()
+    public function edit($id)
     {
-        $db = \Config\Database::connect();
-        $query = $db->table('kode_barang')
-                    ->select('id, kode_barang, nama_barang')
-                    ->where('id_kategori', 1) // 1 adalah kategori APBN
-                    ->get();
-        
-        return $this->response->setJSON($query->getResult());
+        $asset = $this->masterDataModel->find($id);
+        $foto_dokumentasi = $this->dokumentasiModel->where('barang_id', $id)->findAll();
+
+        $dokumentasi_lama = [];
+
+        foreach ($foto_dokumentasi as $foto) {
+            $path = FCPATH . $foto['file_path'];
+            $dokumentasi_lama = [
+                [
+                    'name' => 'foto1.jpg',
+                    'size' => 123456, // ukuran dalam byte
+                    'url' => base_url('uploads/foto1.jpg')
+                ],
+                [
+                    'name' => 'foto2.jpg',
+                    'size' => 234567,
+                    'url' => base_url('uploads/foto2.jpg')
+                ]
+            ];
+            
+        }
+
+        return view('barang/edit', compact('asset', 'dokumentasi_lama'));
     }
 
 }
