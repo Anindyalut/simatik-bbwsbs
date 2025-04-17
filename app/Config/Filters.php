@@ -19,7 +19,8 @@ class Filters extends BaseConfig
                 'admin/add',
                 'masterdata/tambahBarangApbn',
                 'masterdata/tambahBarangNonApbn',
-                'api/kode-barang/*' // Tambahkan ini
+                'api/kode-barang/*',
+                'barang/hapus_dokumentasi'
             ]],
         ],
         'after' => [

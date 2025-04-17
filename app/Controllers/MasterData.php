@@ -50,24 +50,36 @@ class MasterData extends Controller
             ->join('kategori', 'barang.kategori_id = kategori.id')
             ->where('barang.id', $id)
             ->first();
-
+    
         if (!$asset) {
             return redirect()->to(base_url('barang/master_data_apbn'))->with('error', 'Data tidak ditemukan.');
         }
-
+    
         // Ambil semua dokumentasi barang
         $dokumentasiModel = new DokumentasiModel();
         $dokumentasi = $dokumentasiModel->where('barang_id', $id)->findAll();
-
+    
         // Ambil satu gambar pertama sebagai gambar utama
         $gambarUtama = !empty($dokumentasi) ? $dokumentasi[0] : null;
-
+    
+        // Siapkan dokumentasi_lama untuk Dropzone preview
+        $dokumentasi_lama = array_map(function ($file) {
+            return [
+                'name' => basename($file['file_path']), // ambil nama file dari path
+                'url'  => base_url($file['file_path']),
+                'size' => file_exists(FCPATH . $file['file_path']) ? filesize(FCPATH . $file['file_path']) : 123456
+            ];
+        }, $dokumentasi);        
+        
+    
         return view('barang/detail_barang', [
             'asset' => $asset,
             'dokumentasi' => $dokumentasi,
-            'gambarUtama' => $gambarUtama
+            'gambarUtama' => $gambarUtama,
+            'dokumentasi_lama' => $dokumentasi_lama
         ]);
     }
+    
     public function testLog()
     {
         log_message('error', '🔥 Ini log error test dari method testLog');
@@ -279,23 +291,41 @@ class MasterData extends Controller
         $dokumentasi_lama = [];
 
         foreach ($foto_dokumentasi as $foto) {
-            $path = FCPATH . $foto['file_path'];
-            $dokumentasi_lama = [
-                [
-                    'name' => 'foto1.jpg',
-                    'size' => 123456, // ukuran dalam byte
-                    'url' => base_url('uploads/foto1.jpg')
-                ],
-                [
-                    'name' => 'foto2.jpg',
-                    'size' => 234567,
-                    'url' => base_url('uploads/foto2.jpg')
-                ]
+            $path = FCPATH . $foto['file_path']; // path ke file asli
+
+            $dokumentasi_lama[] = [
+                'name' => basename($foto['file_path']),
+                'size' => file_exists($path) ? filesize($path) : 0, // amanin kalau file gak ketemu
+                'url'  => base_url($foto['file_path']),
             ];
-            
         }
 
-        return view('barang/edit', compact('asset', 'dokumentasi_lama'));
+        return view('barang/edit', [
+            'asset' => $asset,
+            'dokumentasi_lama' => $dokumentasi_lama,
+        ]);
+    }  
+    public function hapusDokumentasi()
+    {
+        $request = $this->request->getJSON();
+        $filename = $request->filename;
+        $barang_id = $request->barang_id;
+
+        // Periksa apakah file ada di server
+        $filePath = FCPATH . 'uploads/dokumentasi/' . $filename;
+        if (file_exists($filePath)) {
+            unlink($filePath);  // Hapus file
+        } else {
+            return $this->response->setJSON(['status' => 'error', 'message' => 'File tidak ditemukan']);
+        }
+
+        // Hapus record dokumentasi berdasarkan barang_id dan file_path
+        $this->dokumentasiModel->where('barang_id', $barang_id)
+                            ->where('file_path', 'uploads/dokumentasi/' . $filename)  // Menggunakan 'file_path' di sini
+                            ->delete();
+
+        return $this->response->setJSON(['status' => 'success', 'message' => 'Dokumentasi berhasil dihapus']);
     }
+
 
 }

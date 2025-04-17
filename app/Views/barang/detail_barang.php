@@ -278,67 +278,68 @@
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
                             <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
                         </div>
-                    </>
+                    </form>
                 </div>
             </div>
         </div>
     </div>
 <!-- Load Bootstrap JS -->
+
 <script src="<?= base_url('assets/js/bootstrap.bundle.min.js'); ?>"></script>
-<!-- Update Master Data -->
+
 <script>
 Dropzone.autoDiscover = false;
 
 const dropzoneEdit = new Dropzone("#dropzoneEditDokumentasi", {
     url: "<?= base_url('barang/update/' . $asset['id']); ?>",
     maxFiles: 2,
-    maxFilesize: 0.5,
+    maxFilesize: 0.5, // dalam MB
     acceptedFiles: "image/jpeg,image/png,image/webp,image/jpg",
     paramName: "dokumentasi[]",
     uploadMultiple: true,
     autoProcessQueue: false,
     parallelUploads: 2,
     addRemoveLinks: true,
-    dictDefaultMessage: "Seret & jatuhkan atau klik di sini (maks 2 file, 500KB/foto)"
-});
-dropzoneEdit.on("addedfile", function(file) {
-        if (file.url) {
+    dictDefaultMessage: "Seret & jatuhkan atau klik di sini (maks 2 file, 500KB/foto)",
+    init: function () {
+        <?php if (!empty($dokumentasi_lama)): ?>
+        const existingFiles = <?= json_encode($dokumentasi_lama); ?>;
+
+        existingFiles.forEach(file => {
+            let mockFile = {
+                name: file.name,
+                size: file.size || 123456, // fallback
+                accepted: true,
+                url: file.url
+            };
+
+            this.emit("addedfile", mockFile);
+            this.emit("thumbnail", mockFile, file.url);
+            this.emit("complete", mockFile);
+            this.files.push(mockFile);
+
+            // Tambah badge "Lama"
             const badge = Dropzone.createElement('<span class="badge bg-secondary position-absolute top-0 end-0 m-1">Lama</span>');
-            file.previewElement.appendChild(badge);
-        }
-    });
-// === Preload dokumentasi lama ===
-<?php if (!empty($dokumentasi_lama)): ?>
-const existingFiles = <?= json_encode($dokumentasi_lama); ?>;
-
-existingFiles.forEach(file => {
-    let mockFile = {
-        name: file.name,
-        size: file.size,
-        accepted: true, // <--- penting ini
-        url: file.url   // simpan url supaya bisa dideteksi nanti pas submit & remove
-    };
-
-    dropzoneEdit.emit("addedfile", mockFile);
-    dropzoneEdit.emit("thumbnail", mockFile, file.url);
-    dropzoneEdit.emit("complete", mockFile);
-    dropzoneEdit.files.push(mockFile);
+            mockFile.previewElement.appendChild(badge);
+        });
+        <?php endif; ?>
+    }
 });
-<?php endif; ?>
 
 // Submit form via AJAX
 $('#formUpdateBarang').submit(function(e) {
     e.preventDefault();
 
-    if (dropzoneEdit.files.length > 2) {
+    if (dropzoneEdit.getAcceptedFiles().length > 2) {
         alert("Maksimal hanya boleh unggah 2 foto.");
         return;
     }
 
     const formData = new FormData(this);
 
-    dropzoneEdit.getAcceptedFiles().forEach((file) => {
-        if (!file.url) { // hanya kirim file baru
+    // Tambah file baru ke formData (yang tidak punya .url = file baru)
+    dropzoneEdit.getAcceptedFiles().forEach(file => {
+        if (!file.url) {
             formData.append('dokumentasi[]', file, file.name);
         }
     });
@@ -365,20 +366,30 @@ $('#formUpdateBarang').submit(function(e) {
         }
     });
 });
+
+// Hapus file lama dari server
 dropzoneEdit.on("removedfile", function(file) {
     if (file.url) {
         fetch("<?= base_url('barang/hapus_dokumentasi') ?>", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                "X-CSRF-TOKEN": "<?= csrf_hash() ?>"
+                "X-CSRF-TOKEN": "<?= csrf_hash() ?>"  // Kirimkan token CSRF di sini
             },
-            body: JSON.stringify({ filename: file.name })
-        });
+            body: JSON.stringify({
+                filename: file.name,
+                barang_id: <?= $asset['id'] ?>
+            })
+        })
+        .then(res => res.json())
+        .then(data => console.log(data.message))
+        .catch(err => console.error(err));
     }
 });
 
 </script>
+
+
 
 </body>
 </html>
